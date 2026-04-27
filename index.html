@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT dei Disturbi di Personalità — Studio Interattivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --sur: #13161e;
+    --sur2: #1a1e2a;
+    --brd: #252a38;
+    --gold: #c9a84c;
+    --gl: #e8c97a;
+    --gd: #8a6e2f;
+    --teal: #4a9e9e;
+    --tl: #6dc4c4;
+    --rose: #c46a72;
+    --sage: #7da87d;
+    --lav: #8b82c4;
+    --amb: #d4a060;
+    --txt: #e8e2d4;
+    --td: #8a8578;
+    --tf: #3a3830;
+    --sidebar-w: 280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    display: flex;
+    height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--sur);
+    border-right: 1px solid var(--brd);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #sidebar-header {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--brd);
+    flex-shrink: 0;
+  }
+  #sidebar-header .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gl);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  #sidebar-header .sub {
+    font-size: 0.68rem;
+    color: var(--td);
+    margin-top: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  #chapter-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 0 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brd) transparent;
+  }
+  .group-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--td);
+    padding: 12px 18px 5px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .ch-item:hover { background: var(--sur2); }
+  .ch-item.active {
+    background: rgba(201,168,76,.08);
+    border-left-color: var(--gold);
+  }
+  .ch-item .emoji { font-size: 1rem; flex-shrink: 0; }
+  .ch-item .ch-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--td);
+    flex-shrink: 0;
+    width: 18px;
+  }
+  .ch-item .ch-title {
+    font-size: 0.78rem;
+    color: var(--txt);
+    line-height: 1.3;
+    opacity: 0.85;
+  }
+  .ch-item.active .ch-title { opacity: 1; color: var(--gl); }
+  .cluster-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #topbar {
+    padding: 16px 28px 14px;
+    border-bottom: 1px solid var(--brd);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+    background: var(--sur);
+  }
+  #chapter-title-area { flex: 1; min-width: 0; }
+  #chapter-title-area .ct-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--td);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  #chapter-title-area .ct-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--gl);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+    margin-top: 2px;
+  }
+  #chapter-title-area .ct-sub {
+    font-size: 0.72rem;
+    color: var(--td);
+    margin-top: 2px;
+  }
+  #mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--sur2);
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid var(--brd);
+    flex-shrink: 0;
+  }
+  .mode-tab {
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--td);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mode-tab:hover { color: var(--txt); }
+  .mode-tab.active {
+    background: var(--gold);
+    color: #0d0f14;
+    font-weight: 600;
+  }
+  #content-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brd) transparent;
+  }
+
+  /* ── SCHEMA VIEW ── */
+  #schema-view {}
+  .center-card {
+    background: linear-gradient(135deg, rgba(201,168,76,.12), rgba(201,168,76,.04));
+    border: 1px solid rgba(201,168,76,.3);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .center-card h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gl);
+  }
+  .center-card p {
+    font-size: 0.78rem;
+    color: var(--td);
+    margin-top: 4px;
+  }
+  .nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .node-card {
+    background: var(--sur);
+    border: 1px solid var(--brd);
+    border-radius: 10px;
+    padding: 16px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .node-card:hover { transform: translateY(-2px); }
+  .node-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .node-icon { font-size: 1.2rem; }
+  .node-title {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--txt);
+  }
+  .node-items { list-style: none; }
+  .node-items li {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: 0.77rem;
+    color: var(--td);
+    line-height: 1.4;
+  }
+  .node-items li:last-child { border-bottom: none; }
+  .node-items li::before {
+    content: '·';
+    color: var(--gold);
+    margin-right: 6px;
+    font-weight: bold;
+  }
+
+  /* ── FLASHCARD VIEW ── */
+  #flashcard-view {}
+  .fc-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .fc-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--td);
+    margin-left: auto;
+  }
+  .fc-filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--brd);
+    background: transparent;
+    color: var(--td);
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .fc-filter-btn.active { background: var(--sur2); color: var(--txt); border-color: var(--gold); }
+  .fc-filter-btn:hover { border-color: var(--td); color: var(--txt); }
+
+  .flashcard-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .flashcard {
+    width: 100%;
+    max-width: 680px;
+    height: 260px;
+    perspective: 1200px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .flashcard-front {
+    background: var(--sur);
+    border: 1px solid var(--brd);
+  }
+  .flashcard-back {
+    background: var(--sur2);
+    border: 1px solid rgba(201,168,76,.3);
+    transform: rotateY(180deg);
+  }
+  .fc-cat-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    width: fit-content;
+  }
+  .fc-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--txt);
+    line-height: 1.4;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .fc-hint {
+    font-size: 0.72rem;
+    color: var(--td);
+    font-style: italic;
+    margin-top: 10px;
+  }
+  .fc-flip-hint {
+    font-size: 0.65rem;
+    color: var(--tf);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .fc-answer {
+    font-size: 0.85rem;
+    color: var(--txt);
+    line-height: 1.6;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .fc-answer strong { color: var(--gl); font-weight: 600; }
+  .fc-nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .fc-nav-btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--brd);
+    background: var(--sur);
+    color: var(--txt);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .fc-nav-btn:hover { border-color: var(--gold); color: var(--gl); }
+  .fc-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .fc-progress {
+    width: 100%;
+    max-width: 680px;
+    height: 3px;
+    background: var(--brd);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  /* ── QUIZ VIEW ── */
+  #quiz-view {}
+  .quiz-card {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .quiz-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--td);
+  }
+  .quiz-score {
+    font-size: 0.8rem;
+    color: var(--sage);
+    font-weight: 600;
+  }
+  .quiz-question-card {
+    background: var(--sur);
+    border: 1px solid var(--brd);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 14px;
+  }
+  .quiz-q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--txt);
+    line-height: 1.5;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .quiz-option {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--brd);
+    background: var(--sur);
+    color: var(--txt);
+    font-size: 0.82rem;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--gold); background: rgba(201,168,76,.06); }
+  .quiz-option.correct { border-color: var(--sage); background: rgba(125,168,125,.12); color: var(--sage); }
+  .quiz-option.wrong { border-color: var(--rose); background: rgba(196,106,114,.12); color: var(--rose); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-explanation {
+    background: var(--sur2);
+    border: 1px solid var(--brd);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    color: var(--td);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .quiz-explanation.show { display: block; }
+  .quiz-explanation strong { color: var(--gl); }
+  .quiz-next-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    background: var(--gold);
+    color: #0d0f14;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    display: none;
+    transition: opacity 0.15s;
+  }
+  .quiz-next-btn.show { display: inline-block; }
+  .quiz-next-btn:hover { opacity: 0.88; }
+  .quiz-result {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .result-emoji { font-size: 3rem; margin-bottom: 12px; }
+  .result-score {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--gl);
+  }
+  .result-label { color: var(--td); font-size: 0.85rem; margin-top: 8px; }
+  .result-restart {
+    margin-top: 20px;
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gl);
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .result-restart:hover { background: rgba(201,168,76,.1); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--brd); border-radius: 3px; }
+
+  /* ── MOBILE ── */
+  #sidebar-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--brd);
+    color: var(--txt);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  @media (max-width: 700px) {
+    #sidebar {
+      position: fixed;
+      left: -100%;
+      top: 0; bottom: 0;
+      z-index: 100;
+      transition: left 0.25s;
+      width: 260px;
+      min-width: 260px;
+    }
+    #sidebar.open { left: 0; }
+    #sidebar-toggle { display: inline-block; }
+    #topbar { padding: 12px 14px; gap: 10px; }
+    #content-area { padding: 16px 14px; }
+    .mode-tab { padding: 5px 10px; font-size: 0.68rem; }
+    #chapter-title-area .ct-title { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">CT dei Disturbi<br>di Personalità</div>
+    <div class="sub">Beck · Freeman · Davis</div>
+  </div>
+  <div id="chapter-list"></div>
+</nav>
+
+<main id="main">
+  <div id="topbar">
+    <button id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    <div id="chapter-title-area">
+      <div class="ct-label">Capitolo selezionato</div>
+      <div class="ct-title" id="topbar-title">—</div>
+      <div class="ct-sub" id="topbar-sub">—</div>
+    </div>
+    <div id="mode-tabs">
+      <div class="mode-tab active" onclick="setMode('schema')">Schema</div>
+      <div class="mode-tab" onclick="setMode('flashcard')">Flashcard</div>
+      <div class="mode-tab" onclick="setMode('quiz')">Quiz</div>
+    </div>
+  </div>
+  <div id="content-area">
+    <div id="schema-view"></div>
+    <div id="flashcard-view" style="display:none"></div>
+    <div id="quiz-view" style="display:none"></div>
+  </div>
+</main>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const C={bg:"#0d0f14",sur:"#13161e",sur2:"#1a1e2a",brd:"#252a38",gold:"#c9a84c",gl:"#e8c97a",gd:"#8a6e2f",teal:"#4a9e9e",tl:"#6dc4c4",rose:"#c46a72",sage:"#7da87d",lav:"#8b82c4",amb:"#d4a060",txt:"#e8e2d4",td:"#8a8578",tf:"#3a3830"};
+const NC={gold:{h:"rgba(201,168,76,.09)",d:C.gold,t:C.gl},teal:{h:"rgba(74,158,158,.09)",d:C.teal,t:C.tl},rose:{h:"rgba(196,106,114,.09)",d:C.rose,t:C.rose},sage:{h:"rgba(125,168,125,.09)",d:C.sage,t:C.sage},lavender:{h:"rgba(139,130,196,.09)",d:C.lav,t:C.lav},amber:{h:"rgba(212,160,96,.09)",d:C.amb,t:C.amb}};
+
+const CHAPTERS=[{n:1,short:"Introduzione",title:"Storia e Stato Attuale della CT dei DP",group:"Fondamenti",emoji:"📖",cluster:null},{n:2,short:"Teoria Cognitiva",title:"Teoria Cognitiva della Personalità e dei DP",group:"Fondamenti",emoji:"🧩",cluster:null},{n:3,short:"Valutazione",title:"Valutazione dei Disturbi di Personalità",group:"Fondamenti",emoji:"📋",cluster:null},{n:4,short:"Rel. Terapeutica",title:"La Relazione Terapeutica",group:"Fondamenti",emoji:"🤝",cluster:null},{n:5,short:"Concettualizzazione",title:"Concettualizzazione e Pianificazione del Trattamento",group:"Fondamenti",emoji:"🗺️",cluster:null},{n:6,short:"Tecniche CT",title:"Tecniche Cognitive e Comportamentali",group:"Fondamenti",emoji:"🔧",cluster:null},{n:7,short:"Paranoide",title:"Disturbo Paranoide di Personalità",group:"Cluster A",emoji:"👁️",cluster:"A"},{n:8,short:"Schizoide",title:"Disturbo Schizoide di Personalità",group:"Cluster A",emoji:"🧊",cluster:"A"},{n:9,short:"Schizotipico",title:"Disturbo Schizotipico di Personalità",group:"Cluster A",emoji:"🌀",cluster:"A"},{n:10,short:"Antisociale",title:"Disturbo Antisociale di Personalità",group:"Cluster B",emoji:"⚔️",cluster:"B"},{n:11,short:"Borderline",title:"Disturbo Borderline di Personalità",group:"Cluster B",emoji:"🌊",cluster:"B"},{n:12,short:"Istrionico",title:"Disturbo Istrionico di Personalità",group:"Cluster B",emoji:"🎭",cluster:"B"},{n:13,short:"Dipendente",title:"Disturbo Dipendente di Personalità",group:"Cluster C",emoji:"🔗",cluster:"C"},{n:14,short:"Narcisistico",title:"Disturbo Narcisistico di Personalità",group:"Cluster B",emoji:"👑",cluster:"B"},{n:15,short:"Evitante",title:"Disturbo Evitante di Personalità",group:"Cluster C",emoji:"🚪",cluster:"C"},{n:16,short:"DOCP",title:"Disturbo Ossessivo-Compulsivo di Personalità",group:"Cluster C",emoji:"⚙️",cluster:"C"},{n:17,short:"Passivo-Aggressivo",title:"Disturbo Passivo-Aggressivo di Personalità",group:"Extra",emoji:"😶",cluster:null}];
+
+const DATA={
+1:{centerTitle:"Storia e Stato Attuale della CT dei DP",centerSub:"Sviluppo Storico · Fondamenti Empirici",nodes:[{icon:"📜",title:"Origini della CT",color:"gold",items:[{text:"Beck (1960s): CT per depressione, poi generalizzata"},{text:"Estensione ai disturbi di personalità: anni '80-'90"},{text:"Freeman, Davis: contributi alla CT dei DP"},{text:"Integrazione con teoria degli schemi di Young"},{text:"Radici: terapia razionale-emotiva di Ellis"}]},{icon:"🧪",title:"Basi Empiriche",color:"teal",items:[{text:"Studi sull'efficacia della CT vs farmacoterapia"},{text:"RCT su DP specifici (BPD: Linehan DBT, ASPD, AVPD)"},{text:"Misure outcome: BDI, BAI, questionari di personalità"},{text:"Follow-up a lungo termine più favorevoli per CT"},{text:"Difficoltà metodologiche: comorbilità, drop-out"}]},{icon:"🏛️",title:"Modelli Teorici Predecessori",color:"rose",items:[{text:"Psicanalisi: Kernberg, Kohut sui DP"},{text:"Comportamentismo: rinforzo dei pattern disadattativi"},{text:"Interpersonale: Horney, Sullivan"},{text:"Biomedico: ruolo della genetica e temperamento"},{text:"CT integra e supera i modelli precedenti"}]},{icon:"📊",title:"Epidemiologia dei DP",color:"sage",items:[{text:"Prevalenza generale: 10-15% della popolazione"},{text:"Cluster B: più frequenti in setting clinici"},{text:"Comorbilità con Asse I: 50-80% dei casi"},{text:"Decorso cronico se non trattati"},{text:"Alta probabilità di ricaduta senza intervento sugli schemi"}]},{icon:"🔄",title:"Sviluppi Recenti",color:"lavender",items:[{text:"Schema Therapy (Young): elaborazione CT per DP"},{text:"DBT (Linehan): per BPD, basata su mindfulness"},{text:"CBASP (McCullough): per depressione cronica"},{text:"MBT (Bateman, Fonagy): mentalizzazione"},{text:"Integrazione neurobiologica e genetica comportamentale"}]},{icon:"🎯",title:"Obiettivi della CT per DP",color:"amber",items:[{text:"Modificare credenze nucleari disfunzionali"},{text:"Sviluppare strategie di coping più adattive"},{text:"Migliorare il funzionamento interpersonale"},{text:"Ridurre la rigidità degli schemi"},{text:"Aumentare la flessibilità cognitiva"}]}],
+flashcards:[{cat:"teoria",catLabel:"TEORIA",question:"Chi sono i principali autori della CT dei DP?",hint:"Pensa al fondatore della CT e ai suoi collaboratori",answer:"I principali autori sono <strong>Aaron T. Beck</strong> (fondatore della CT), con i collaboratori <strong>Denise Davis e Arthur Freeman</strong>. Beck ha esteso il modello cognitivo dalla depressione ai disturbi di personalità negli anni '80-'90."},{cat:"teoria",catLabel:"TEORIA",question:"Qual è la prevalenza stimata dei disturbi di personalità nella popolazione generale?",hint:"È una percentuale a due cifre",answer:"La prevalenza stimata è del <strong>10-15%</strong> della popolazione generale. I disturbi di Cluster B sono più frequenti nei contesti clinici, mentre i disturbi in generale mostrano alta comorbilità con i disturbi dell'Asse I (50-80% dei casi)."},{cat:"schema",catLabel:"SCHEMA",question:"Qual è il contributo fondamentale della Schema Therapy di Young rispetto alla CT classica?",hint:"Pensa agli schemi precoci maladattativi",answer:"Young ha sviluppato la <strong>Schema Therapy</strong> come elaborazione della CT per i DP, introducendo il concetto di <strong>schemi precoci maladattativi</strong> (SPM): pattern cognitivo-emotivi profondi formati nell'infanzia. Include anche i concetti di modalità schematiche e tecniche esperienziali."},{cat:"clinica",catLabel:"CLINICA",question:"Perché i DP sono difficili da trattare rispetto ai disturbi dell'Asse I?",hint:"Pensa alla natura ego-sintonica dei sintomi",answer:"I DP sono difficili da trattare perché i pattern sono <strong>ego-sintonici</strong> (il paziente non li percepisce come estranei), pervasivi e rigidi. Vi è spesso bassa motivazione al cambiamento, difficoltà nell'alleanza terapeutica, drop-out elevato, e i pattern si ripercuotono sulla relazione terapeutica stessa."},{cat:"terapia",catLabel:"TERAPIA",question:"Cosa distingue la DBT di Linehan dalla CT standard per il BPD?",hint:"Pensa alla mindfulness e alla dialettica",answer:"La <strong>DBT</strong> (Dialectical Behavior Therapy) di Linehan integra la CT con la <strong>mindfulness</strong> buddhista e una filosofia dialettica (accettazione e cambiamento). È strutturata in moduli: mindfulness, regolazione emotiva, tolleranza alla sofferenza, efficacia interpersonale. Specifica per BPD."},{cat:"teoria",catLabel:"TEORIA",question:"Cosa si intende per comorbilità Asse I-Asse II?",hint:"È molto comune nella clinica",answer:"Per comorbilità si intende la <strong>co-presenza di un disturbo di personalità (Asse II) con uno o più disturbi sintomatologici (Asse I)</strong> come depressione, ansia, dipendenze. Il 50-80% dei pazienti con DP presenta almeno un disturbo Asse I. Il DP complica e peggiora la prognosi del disturbo Asse I."},{cat:"clinica",catLabel:"CLINICA",question:"Quali cluster del DSM-5 raggruppano i disturbi di personalità?",hint:"Tre cluster, tre lettere",answer:"Il DSM-5 raggruppa i DP in tre cluster: <strong>Cluster A</strong> (bizzarro-eccentrico): Paranoide, Schizoide, Schizotipico. <strong>Cluster B</strong> (drammatico-emotivo): Antisociale, Borderline, Istrionico, Narcisistico. <strong>Cluster C</strong> (ansioso-pauroso): Evitante, Dipendente, DOCP."},{cat:"terapia",catLabel:"TERAPIA",question:"Qual è l'approccio terapeutico generale della CT per i DP secondo Beck?",hint:"Pensa a empirismo e collaborazione",answer:"Beck propone l'<strong>empirismo collaborativo</strong>: terapeuta e paziente lavorano insieme come 'scienziati' per esaminare le credenze. Per i DP si aggiunge il focus sugli <strong>schemi nucleari</strong>, la storia di sviluppo, le strategie compensatorie, con un approccio rispettoso dell'autonomia del paziente."}],
+quiz:[{question:"Quale decennio ha visto l'estensione della CT ai disturbi di personalità?",options:["Anni '60","Anni '70","Anni '80-'90","Anni 2000"],correctIndex:2,explanation:"Beck ha sviluppato la CT per la depressione negli anni '60, ma l'<strong>estensione ai disturbi di personalità</strong> avvenne principalmente negli anni '80-'90, con la pubblicazione del primo testo sistematico sulla CT dei DP."},{question:"Qual è la prevalenza stimata dei DP nella popolazione generale?",options:["2-5%","10-15%","20-25%","30-35%"],correctIndex:1,explanation:"La prevalenza stimata dei disturbi di personalità è del <strong>10-15%</strong> nella popolazione generale, con variazioni significative tra i singoli disturbi e popolazioni cliniche vs non cliniche."},{question:"Il Cluster B del DSM-5 comprende:",options:["Paranoide, Schizoide, Schizotipico","Antisociale, Borderline, Istrionico, Narcisistico","Evitante, Dipendente, DOCP","Borderline, Narcisistico, Dipendente, Evitante"],correctIndex:1,explanation:"Il <strong>Cluster B</strong> (drammatico-emotivo) comprende: <strong>Antisociale, Borderline, Istrionico e Narcisistico</strong>. Il Cluster A è quello eccentrico, il Cluster C è quello ansioso."},{question:"Cosa si intende con 'ego-sintonico' riferito ai sintomi dei DP?",options:["I sintomi sono molto dolorosi per il paziente","Il paziente non percepisce i sintomi come estranei o problematici","I sintomi sono facilmente modificabili","I sintomi rispondono bene alla farmacoterapia"],correctIndex:1,explanation:"Ego-sintonico significa che il paziente <strong>non percepisce i pattern come estranei</strong> ma come parte di sé. Questo riduce la motivazione al cambiamento, a differenza dei sintomi ego-distonici (es. OCD) che vengono percepiti come intrusivi."},{question:"La DBT di Linehan è stata sviluppata specificamente per:",options:["Disturbo Antisociale di Personalità","Disturbo Narcisistico","Disturbo Borderline di Personalità","Disturbo Evitante di Personalità"],correctIndex:2,explanation:"La <strong>DBT</strong> di Marsha Linehan è stata sviluppata specificamente per il <strong>Disturbo Borderline di Personalità</strong>, integrando CT, mindfulness e strategie di regolazione emotiva."},{question:"Quale percentuale di pazienti con DP presenta comorbilità con disturbi dell'Asse I?",options:["10-20%","30-40%","50-80%","90-100%"],correctIndex:2,explanation:"Circa il <strong>50-80%</strong> dei pazienti con disturbi di personalità presenta almeno un disturbo dell'Asse I. Questa alta comorbilità complica diagnosi e trattamento."},{question:"L'empirismo collaborativo nella CT significa che:",options:["Il terapeuta guida il paziente verso conclusioni prestabilite","Terapeuta e paziente esaminano insieme le credenze come scienziati","Il trattamento è basato solo su dati di laboratorio","Il paziente deve accettare passivamente le interpretazioni del terapeuta"],correctIndex:1,explanation:"L'<strong>empirismo collaborativo</strong> implica che terapeuta e paziente lavorino insieme come co-investigatori per esaminare la validità delle credenze attraverso prove ed esperimenti, mantenendo un atteggiamento scientifico."},{question:"Quale dei seguenti NON è un cluster del DSM-5 per i DP?",options:["Cluster A (eccentrico)","Cluster B (drammatico)","Cluster C (ansioso)","Cluster D (dissociativo)"],correctIndex:3,explanation:"Il DSM-5 prevede tre cluster: <strong>A</strong> (eccentrico/bizzarro), <strong>B</strong> (drammatico/emotivo), <strong>C</strong> (ansioso/pauroso). Non esiste un Cluster D."}]},
+
+2:{centerTitle:"Teoria Cognitiva della Personalità",centerSub:"Strutture Cognitive · Schemi · Credenze",nodes:[{icon:"🧱",title:"Strutture Cognitive",color:"gold",items:[{text:"Schemi: unità fondamentali di elaborazione dell'informazione"},{text:"Credenze nucleari: visioni assolute di sé, mondo, futuro"},{text:"Credenze intermedie: regole, assunzioni, attitudini"},{text:"Pensieri automatici: livello superficiale, situazione-specifici"},{text:"Gerarchia cognitiva: dal profondo al superficiale"}]},{icon:"🔄",title:"Elaborazione dell'Informazione",color:"teal",items:[{text:"Bias cognitivi: attenzione selettiva, memoria selettiva"},{text:"Modalità cognitiva: pattern attivato da situazioni rilevanti"},{text:"Schemi ipervalenti: facilmente attivabili, dominanti"},{text:"Schemi latenti: attivati solo da trigger specifici"},{text:"Conferma dello schema: ricerca di prove confermatorie"}]},{icon:"🌱",title:"Sviluppo della Personalità",color:"rose",items:[{text:"Influenza genetica: temperamento e predisposizioni"},{text:"Esperienze infantili: formazione degli schemi precoci"},{text:"Interazione gene-ambiente: modello biopsicosociale"},{text:"Strategie infantili adattive → adulto disadattive"},{text:"Periodi critici di sviluppo: attaccamento e relazioni"}]},{icon:"💡",title:"Credenze Nucleari nei DP",color:"sage",items:[{text:"'Sono inadeguato/difettoso' (es. Evitante, Dipendente)"},{text:"'Gli altri sono pericolosi' (es. Paranoide, Antisociale)"},{text:"'Sono speciale/superiore' (es. Narcisistico)"},{text:"'Sono incapace senza gli altri' (es. Dipendente)"},{text:"'Devo avere il controllo' (es. DOCP)"}]},{icon:"⚡",title:"Pensieri Automatici",color:"lavender",items:[{text:"Rapidi, involontari, plausibili per chi li ha"},{text:"Emergono in risposta a situazioni specifiche"},{text:"Riflettono le credenze sottostanti"},{text:"Identificabili con domande socratiche e diario"},{text:"Target principale del lavoro terapeutico iniziale"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"amber",items:[{text:"Comportamenti per proteggersi dall'attivazione degli schemi"},{text:"Evitamento: evitare situazioni che attivano lo schema"},{text:"Compensazione: comportamenti opposti allo schema"},{text:"Resa: accettazione passiva dello schema"},{text:"Paradosso: le strategie mantengono lo schema"}]}],
+flashcards:[{cat:"teoria",catLabel:"TEORIA",question:"Cos'è uno schema cognitivo secondo Beck?",hint:"Pensa alle strutture di base dell'elaborazione",answer:"Uno schema è una <strong>struttura cognitiva stabile</strong> che organizza l'elaborazione delle informazioni. Funziona come un filtro che seleziona, interpreta e ricorda le informazioni in modo coerente con le credenze preesistenti. Nei DP, gli schemi sono rigidi, ipervalenti e difficilmente modificabili."},{cat:"teoria",catLabel:"TEORIA",question:"Qual è la differenza tra credenze nucleari e pensieri automatici?",hint:"Pensa alla gerarchia cognitiva",answer:"Le <strong>credenze nucleari</strong> sono visioni assolute, profonde e globali di sé, degli altri e del mondo (es. 'Sono inadeguato'). I <strong>pensieri automatici</strong> sono pensieri rapidi, situazione-specifici e superficiali che emergono in risposta a eventi (es. 'Sicuramente ho sbagliato questa cosa'). I pensieri automatici riflettono le credenze nucleari."},{cat:"schema",catLabel:"SCHEMA",question:"Cosa sono le credenze intermedie nella gerarchia cognitiva?",hint:"Stanno tra le credenze nucleari e i pensieri automatici",answer:"Le <strong>credenze intermedie</strong> includono <strong>regole</strong> ('Devo essere perfetto'), <strong>assunzioni</strong> ('Se sbaglio, sono un fallito') e <strong>attitudini</strong> ('È terribile sbagliare'). Mediano tra le credenze nucleari profonde e i pensieri automatici superficiali."},{cat:"teoria",catLabel:"TEORIA",question:"Come interagiscono fattori genetici e ambientali nello sviluppo della personalità?",hint:"Pensa al modello biopsicosociale",answer:"Beck adotta un modello <strong>biopsicosociale</strong>: il temperamento genetico interagisce con le <strong>esperienze ambientali precoci</strong> (relazioni di attaccamento, traumi, stili genitoriali) per formare gli schemi. Né la genetica né l'ambiente da soli determinano la personalità."},{cat:"terapia",catLabel:"TERAPIA",question:"Cosa sono le strategie di 'resa' agli schemi?",hint:"Una delle tre strategie di coping schematiche",answer:"La <strong>resa</strong> è una strategia di coping per cui il soggetto <strong>accetta passivamente lo schema</strong> come vero e si comporta in modo coerente con esso. Per esempio, chi ha lo schema 'Sono incompetente' evita sfide e accetta ruoli subordinati, confermando così lo schema. Le altre strategie sono evitamento e compensazione."},{cat:"schema",catLabel:"SCHEMA",question:"Elenca almeno 4 credenze nucleari tipiche dei disturbi di personalità.",hint:"Pensa ai vari cluster",answer:"Credenze nucleari tipiche: <strong>1. 'Sono inadeguato/difettoso'</strong> (Evitante), <strong>2. 'Gli altri sono pericolosi'</strong> (Paranoide), <strong>3. 'Sono speciale e superiore'</strong> (Narcisistico), <strong>4. 'Sono incapace senza gli altri'</strong> (Dipendente), <strong>5. 'Devo controllare tutto'</strong> (DOCP), <strong>6. 'Sono vuoto/abbandonabile'</strong> (Borderline)."},{cat:"terapia",catLabel:"TERAPIA",question:"Come si identificano i pensieri automatici nel lavoro clinico?",hint:"Pensa alle tecniche di elicitazione",answer:"I pensieri automatici si identificano attraverso: <strong>domande socratiche</strong> ('Cosa ti è passato per la mente in quel momento?'), <strong>diario dei pensieri</strong> (schema a 5 colonne), <strong>imagery cognitiva</strong> (rivivere la situazione mentalmente), <strong>role-play</strong> (simulare la situazione), e <strong>induzione dell'umore</strong>."}],
+quiz:[{question:"Nella gerarchia cognitiva di Beck, i pensieri automatici si trovano:",options:["Al livello più profondo","Al livello intermedio","Al livello più superficiale","Non fanno parte della gerarchia"],correctIndex:2,explanation:"I <strong>pensieri automatici</strong> si trovano al livello più superficiale della gerarchia cognitiva. Sono rapidamente accessibili, situazione-specifici e riflettono le credenze intermedie e nucleari sottostanti."},{question:"Le credenze intermedie includono:",options:["Solo pensieri automatici","Regole, assunzioni e attitudini","Solo credenze nucleari","Schemi e modalità"],correctIndex:1,explanation:"Le <strong>credenze intermedie</strong> comprendono tre componenti: <strong>regole</strong> (devo/non devo), <strong>assunzioni</strong> (se...allora...) e <strong>attitudini</strong> (valutazioni di sé, degli altri, del mondo)."},{question:"La credenza nucleare 'Sono speciale e superiore' è tipica di:",options:["Disturbo Evitante","Disturbo Dipendente","Disturbo Narcisistico","Disturbo Paranoide"],correctIndex:2,explanation:"La credenza nucleare '<strong>Sono speciale e superiore</strong>' è caratteristica del <strong>Disturbo Narcisistico di Personalità</strong>."},{question:"Uno schema 'ipervalente' si caratterizza per:",options:["Bassa soglia di attivazione e influenza pervasiva","Alta soglia di attivazione e influenza limitata","Attivazione solo in situazioni traumatiche","Assenza di impatto sul comportamento"],correctIndex:0,explanation:"Uno schema ipervalente ha una <strong>bassa soglia di attivazione</strong> ed è quasi costantemente attivo, influenzando in modo pervasivo l'elaborazione dell'informazione, le emozioni e il comportamento."},{question:"Il modello biopsicosociale della personalità implica che:",options:["Solo i fattori genetici determinano la personalità","Solo le esperienze ambientali formano la personalità","Genetica e ambiente interagiscono nella formazione della personalità","La personalità è completamente determinata dalla cultura"],correctIndex:2,explanation:"Il modello <strong>biopsicosociale</strong> implica che il <strong>temperamento genetico</strong> interagisce con le <strong>esperienze ambientali precoci</strong> per formare gli schemi di personalità."},{question:"Quale strategia di coping schematico consiste nel comportarsi in modo opposto allo schema?",options:["Resa","Evitamento schematico","Compensazione","Sublimazione"],correctIndex:2,explanation:"La <strong>compensazione schematica</strong> implica comportamenti opposti al contenuto dello schema (es. chi si sente incompetente compensa con perfezionismo estremo). Paradossalmente, questo mantiene lo schema."},{question:"I bias cognitivi servono principalmente a:",options:["Correggere le credenze disfunzionali","Mantenere gli schemi attraverso elaborazione selettiva","Aumentare la consapevolezza emotiva","Facilitare il cambiamento terapeutico"],correctIndex:1,explanation:"I bias cognitivi (attenzione selettiva, memoria selettiva, interpretazione distorta) servono a <strong>mantenere gli schemi disfunzionali</strong> filtrando le informazioni in modo schema-congruente."}]},
+
+3:{centerTitle:"Valutazione dei Disturbi di Personalità",centerSub:"Diagnosi · Strumenti · Concettualizzazione",nodes:[{icon:"🔍",title:"Diagnosi dei DP",color:"gold",items:[{text:"DSM-5: approccio categoriale + dimensionale alternativo"},{text:"Criteri generali: pattern pervasivo, stabile, egosintonico"},{text:"Esordio: tarda adolescenza o prima età adulta"},{text:"Diagnosi multipla: 50% pazienti con 2+ DP"},{text:"Distinzione da disturbi dell'Asse I e da stato"}]},{icon:"📝",title:"Strumenti di Valutazione",color:"teal",items:[{text:"SCID-II: intervista strutturata per DP (gold standard)"},{text:"IPDE: International Personality Disorder Examination"},{text:"MCMI-III: questionario autosomministrato Millon"},{text:"PID-5: questionario DSM-5 dimensionale"},{text:"PDQ-4: screening autosomministrato"}]},{icon:"🧩",title:"Concettualizzazione Cognitiva",color:"rose",items:[{text:"Raccolta storia di sviluppo: infanzia, relazioni precoci"},{text:"Identificazione credenze nucleari e intermedie"},{text:"Mappa delle strategie compensatorie"},{text:"Identificazione trigger situazionali"},{text:"Diagramma di concettualizzazione (Beck Institute)"}]},{icon:"⚠️",title:"Diagnosi Differenziale",color:"sage",items:[{text:"DP vs disturbi dell'umore (depressione cronica vs DOCP)"},{text:"DP vs disturbi ansiosi (ansia sociale vs AVPD)"},{text:"DP vs disturbi psicotici (SPD vs schizofrenia)"},{text:"DP vs effetti di sostanze o condizioni mediche"},{text:"DP vs variazioni culturali normali"}]},{icon:"📊",title:"Valutazione del Funzionamento",color:"lavender",items:[{text:"GAF: Global Assessment of Functioning"},{text:"Funzionamento: lavoro, relazioni, autonomia"},{text:"Qualità della vita: soggettiva e oggettiva"},{text:"Risorse e punti di forza del paziente"},{text:"Supporto sociale disponibile"}]},{icon:"🔄",title:"Valutazione Continua",color:"amber",items:[{text:"Monitoraggio dei progressi con misure ripetute"},{text:"Rivalutazione degli obiettivi terapeutici"},{text:"Feedback del paziente: scala di sessione"},{text:"Supervisione e consulenza del terapeuta"},{text:"Adattamento del piano terapeutico in base ai dati"}]}],
+flashcards:[{cat:"teoria",catLabel:"TEORIA",question:"Qual è il 'gold standard' per la diagnosi dei disturbi di personalità?",hint:"Pensa agli strumenti strutturati",answer:"Il gold standard è lo <strong>SCID-II</strong> (Structured Clinical Interview for DSM Disorders, Axis II), un'intervista semistrutturata che valuta sistematicamente tutti i criteri DSM per i disturbi di personalità."},{cat:"clinica",catLabel:"CLINICA",question:"Come si distingue un DP da un disturbo dell'Asse I?",hint:"Pensa a stabilità e pervasività",answer:"I DP si distinguono per: <strong>stabilità nel tempo</strong> (non episodici), <strong>pervasività</strong> (presenti in molti contesti), <strong>esordio precoce</strong> (tarda adolescenza), <strong>ego-sintonicità</strong>. I disturbi Asse I sono tipicamente episodici, situazionali, più ego-distonici."},{cat:"terapia",catLabel:"TERAPIA",question:"Cosa comprende la concettualizzazione cognitiva di un caso?",hint:"Pensa al diagramma di Beck",answer:"La concettualizzazione cognitiva include: <strong>storia di sviluppo</strong>, <strong>credenze nucleari</strong>, <strong>credenze intermedie</strong> (regole, assunzioni), <strong>strategie compensatorie</strong>, <strong>situazioni attivanti</strong>, <strong>pensieri automatici, emozioni e comportamenti</strong>. Il diagramma visualizza questi elementi e le loro relazioni."},{cat:"clinica",catLabel:"CLINICA",question:"Qual è la differenza tra valutazione categoriale e dimensionale dei DP?",hint:"Il DSM-5 include entrambe",answer:"L'approccio <strong>categoriale</strong> classifica i DP come presenti o assenti in base a criteri soglia. L'approccio <strong>dimensionale</strong> (alternativo nel DSM-5, Sezione III) valuta i tratti di personalità su continuum, riflettendo meglio la realtà clinica."},{cat:"teoria",catLabel:"TEORIA",question:"Cosa misura il GAF?",hint:"È una scala globale",answer:"Il GAF (Global Assessment of Functioning) è una scala da <strong>1 a 100</strong> che misura il funzionamento psicologico, sociale e lavorativo globale. Punteggi: 91-100 (funzionamento eccellente), 51-60 (sintomi moderati), 31-40 (grave compromissione)."}],
+quiz:[{question:"Qual è il gold standard diagnostico per i disturbi di personalità?",options:["Test proiettivi (Rorschach)","SCID-II (intervista strutturata)","MMPI-2 (questionario autosomministrato)","Sola osservazione clinica"],correctIndex:1,explanation:"Lo <strong>SCID-II</strong> è considerato il gold standard perché è un'intervista semistrutturata standardizzata che valuta sistematicamente tutti i criteri DSM per i DP, garantendo affidabilità e validità diagnostica."},{question:"Circa quale percentuale di pazienti con un DP soddisfa i criteri per due o più disturbi?",options:["10%","25%","50%","80%"],correctIndex:2,explanation:"Circa il <strong>50%</strong> dei pazienti con almeno un disturbo di personalità soddisfa i criteri per due o più DP."},{question:"Quale tecnica cognitiva si usa per identificare le credenze nucleari partendo dai pensieri automatici?",options:["Ristrutturazione cognitiva","Tecnica della freccia verso il basso","Diario dei pensieri a 5 colonne","Role-play emotivo"],correctIndex:1,explanation:"La <strong>tecnica della freccia verso il basso</strong> consiste nel chiedere ripetutamente 'E questo cosa significa per te?' partendo da un pensiero automatico, scendendo verso le credenze nucleari."},{question:"Il GAF misura:",options:["Solo i sintomi depressivi","Solo il funzionamento lavorativo","Il funzionamento psicologico, sociale e lavorativo globale","La gravità dei sintomi ansiosi"],correctIndex:2,explanation:"Il <strong>GAF</strong> è una scala da 1 a 100 che valuta il funzionamento <strong>psicologico, sociale e lavorativo globale</strong> del paziente."},{question:"Nella diagnosi differenziale, cosa distingue il Disturbo Evitante dalla Fobia Sociale?",options:["L'Evitante ha più sintomi fisici d'ansia","L'Evitante ha pattern pervasivo in tutte le relazioni intime e identità di inadeguatezza","La Fobia Sociale è più grave dell'Evitante","Non c'è differenza diagnostica rilevante"],correctIndex:1,explanation:"Il <strong>Disturbo Evitante</strong> si distingue per la <strong>pervasività</strong> e per l'<strong>identità di inadeguatezza</strong>. La fobia sociale è più circoscritta a situazioni specifiche."}]},
+
+4:{centerTitle:"La Relazione Terapeutica nei DP",centerSub:"Alleanza · Transfert · Empirismo Collaborativo",nodes:[{icon:"🤝",title:"Alleanza Terapeutica",color:"gold",items:[{text:"Fondamento del cambiamento terapeutico nei DP"},{text:"Tre componenti: accordo sugli obiettivi, compiti, legame"},{text:"Più difficile da costruire nei DP che nei disturbi Asse I"},{text:"Gli schemi del paziente si attivano nella relazione"},{text:"Monitoraggio continuo con scale di sessione"}]},{icon:"⚡",title:"Transfert e Controtransfert",color:"teal",items:[{text:"Transfert: il paziente applica schemi al terapeuta"},{text:"Controtransfert: reazioni del terapeuta agli schemi"},{text:"Usare il transfert come dato clinico diagnostico"},{text:"Il terapeuta deve monitorare le proprie reazioni"},{text:"Supervisione: strumento fondamentale per il CT"}]},{icon:"🔄",title:"Reazioni Terapeutiche Negative",color:"rose",items:[{text:"Drop-out precoce: rischio elevato nei DP"},{text:"Escalation emotiva: BPD, schemi attivati intensamente"},{text:"Svalutazione del terapeuta: Narcisistico, Paranoide"},{text:"Dipendenza eccessiva: Dipendente, BPD"},{text:"Stallo terapeutico: quando gli schemi bloccano il progresso"}]},{icon:"🌡️",title:"Empirismo Collaborativo",color:"sage",items:[{text:"Terapeuta e paziente come 'investigatori' delle credenze"},{text:"Non autoritario: il terapeuta non impone interpretazioni"},{text:"Approccio scientifico: testare le credenze come ipotesi"},{text:"Rispettoso dell'autonomia e del ritmo del paziente"},{text:"Non validante delle credenze disfunzionali"}]},{icon:"🛠️",title:"Gestione delle Sfide Relazionali",color:"lavender",items:[{text:"Rotture dell'alleanza: confrontazione e riparazione"},{text:"Uso strategico della relazione come intervento"},{text:"Limiti terapeutici: fondamentali ma difficili con DP"},{text:"Coerenza e prevedibilità: base di sicurezza"},{text:"Validazione emotiva: prima di ristrutturare"}]},{icon:"👁️",title:"Schema del Terapeuta",color:"amber",items:[{text:"Il terapeuta ha propri schemi che si attivano"},{text:"Rischio di acting out controtransferalmente"},{text:"Schema 'dover essere perfetto': porta a overworking"},{text:"Schema 'dover salvare': porta a violazione dei limiti"},{text:"Auto-monitoraggio e supervisione regolari essenziali"}]}],
+flashcards:[{cat:"terapia",catLabel:"TERAPIA",question:"Quali sono le tre componenti dell'alleanza terapeutica secondo Bordin?",hint:"Obiettivi, compiti e...",answer:"Le tre componenti dell'alleanza terapeutica secondo Bordin sono: <strong>1. accordo sugli obiettivi</strong>, <strong>2. accordo sui compiti</strong> (condivisione dei metodi terapeutici), <strong>3. legame emotivo</strong> (qualità della relazione affettiva tra terapeuta e paziente)."},{cat:"clinica",catLabel:"CLINICA",question:"Cos'è il transfert nella terapia cognitiva dei DP?",hint:"Pensa agli schemi attivati nella relazione",answer:"Nel modello cognitivo, il transfert è il processo per cui il paziente <strong>applica i propri schemi interpersonali al terapeuta</strong>. Beck usa il transfert come dato diagnostico e opportunità di lavoro terapeutico."},{cat:"terapia",catLabel:"TERAPIA",question:"Come si affronta una rottura dell'alleanza terapeutica?",hint:"Pensa a confrontazione e riparazione",answer:"Le rotture si gestiscono con: <strong>riconoscimento esplicito</strong>, <strong>esplorazione collaborativa</strong> di cosa è successo, <strong>validazione emotiva</strong>, <strong>ristrutturazione cognitiva</strong> se c'è stato un malinteso, <strong>riparazione del legame</strong>. Non ignorare o minimizzare le rotture."},{cat:"terapia",catLabel:"TERAPIA",question:"Perché la validazione emotiva precede la ristrutturazione cognitiva nei DP?",hint:"Pensa alla sequenza terapeutica",answer:"La validazione emotiva deve precedere la ristrutturazione perché: <strong>costruisce l'alleanza</strong>, <strong>riduce la difensività</strong> (la ristrutturazione prematura viene vissuta come attacco), <strong>regola l'arousal emotivo</strong>, e <strong>rispetta l'esperienza soggettiva</strong> del paziente senza confermare credenze disfunzionali."}],
+quiz:[{question:"Quale componente dell'alleanza terapeutica si riferisce alla qualità del legame affettivo?",options:["Accordo sugli obiettivi","Accordo sui compiti","Legame emotivo","Contratto terapeutico"],correctIndex:2,explanation:"Il <strong>legame emotivo</strong> è la terza componente dell'alleanza di Bordin, che si riferisce alla qualità della relazione affettiva: fiducia, rispetto, calore."},{question:"Nella CT dei DP, il transfert viene usato principalmente come:",options:["Patologia da eliminare","Dato diagnostico e opportunità di lavoro terapeutico","Ostacolo alla terapia","Solo un concetto psicoanalitico non rilevante"],correctIndex:1,explanation:"Beck usa il transfert come <strong>dato diagnostico</strong> e come <strong>opportunità terapeutica</strong> per lavorare sugli schemi in vivo."},{question:"Perché la validazione emotiva deve precedere la ristrutturazione cognitiva nei DP?",options:["Non è necessario","Perché costruisce l'alleanza e riduce la difensività","Per rispettare i protocolli assicurativi","Solo nel trattamento del BPD"],correctIndex:1,explanation:"La validazione prima della ristrutturazione è essenziale perché <strong>costruisce l'alleanza</strong>, <strong>riduce la difensività</strong>, e <strong>regola l'arousal emotivo</strong>."},{question:"Cosa si intende per 'empirismo collaborativo' nella relazione terapeutica?",options:["Il terapeuta impone le proprie interpretazioni","Terapeuta e paziente esaminano le credenze come co-investigatori","Il paziente deve accettare passivamente le ipotesi del terapeuta","Un approccio basato solo su prove neurobiologiche"],correctIndex:1,explanation:"L'<strong>empirismo collaborativo</strong> implica che terapeuta e paziente lavorino insieme come <strong>co-investigatori</strong> per esaminare le credenze come ipotesi da testare."}]},
+
+5:{centerTitle:"Concettualizzazione e Pianificazione",centerSub:"Diagramma Cognitivo · Obiettivi · Strategia",nodes:[{icon:"🗺️",title:"Il Diagramma di Concettualizzazione",color:"gold",items:[{text:"Struttura gerarchica: storia → schemi → situazioni → PA"},{text:"Costruzione collaborativa col paziente"},{text:"Mostra connessioni tra livelli cognitivi"},{text:"Guida la selezione delle tecniche"},{text:"Aggiornato nel corso della terapia"}]},{icon:"🎯",title:"Pianificazione del Trattamento",color:"teal",items:[{text:"Obiettivi a breve termine: pensieri automatici, sintomi"},{text:"Obiettivi a lungo termine: schemi e credenze nucleari"},{text:"Gerarchia degli obiettivi: cosa trattare prima"},{text:"Considerare motivazione e risorse del paziente"},{text:"Piano flessibile: adattarsi ai cambiamenti"}]},{icon:"📋",title:"Componenti del Diagramma",color:"rose",items:[{text:"Dati rilevanti infanzia/adolescenza"},{text:"Credenze nucleari (es. 'Sono inadeguato')"},{text:"Assunzioni condizionali (Se...allora...)"},{text:"Strategie compensatorie"},{text:"Situazione attivante → PA → Emozione → Comportamento"}]},{icon:"⚡",title:"Prioritizzazione degli Obiettivi",color:"sage",items:[{text:"Sicurezza: ideazione suicidaria o autolesiva prima"},{text:"Fattori che ostacolano la terapia: drop-out, non compliance"},{text:"Fattori che ostacolano la qualità della vita"},{text:"Disturbi Asse I comorbidi: spesso trattati prima"},{text:"Schemi nucleari: obiettivo finale del trattamento"}]},{icon:"🔄",title:"Fasi del Trattamento",color:"lavender",items:[{text:"Fase iniziale: socializzazione al modello, alleanza, obiettivi"},{text:"Fase intermedia: lavoro su PA e credenze intermedie"},{text:"Fase avanzata: schemi nucleari e storia di vita"},{text:"Terminazione: prevenzione delle ricadute, autonomia"},{text:"Follow-up: sessioni periodiche di mantenimento"}]},{icon:"🛠️",title:"Adattamento al Paziente",color:"amber",items:[{text:"Ritmo: più lento nei DP rispetto ai disturbi Asse I"},{text:"Struttura: più flessibile, meno direttiva"},{text:"Alleanza: priorità assoluta nelle fasi iniziali"},{text:"Tecniche: adattate alle caratteristiche del DP"},{text:"Aspettative: obiettivi realistici, non 'guarigione'"}]}],
+flashcards:[{cat:"terapia",catLabel:"TERAPIA",question:"Come si prioritizzano gli obiettivi nella CT dei DP?",hint:"La sicurezza viene prima",answer:"La prioritizzazione segue questa gerarchia: <strong>1. sicurezza</strong> (ideazione suicidaria, autolesiva), <strong>2. fattori che ostacolano la terapia</strong>, <strong>3. qualità della vita</strong>, <strong>4. disturbi Asse I comorbidi</strong>, <strong>5. schemi nucleari</strong> (obiettivo finale)."},{cat:"terapia",catLabel:"TERAPIA",question:"Quali sono le fasi del trattamento nella CT dei DP?",hint:"Dalla socializzazione al follow-up",answer:"Le fasi sono: <strong>1. iniziale</strong> (socializzazione, alleanza, obiettivi), <strong>2. intermedia</strong> (PA, credenze intermedie), <strong>3. avanzata</strong> (schemi nucleari, storia di vita), <strong>4. terminazione</strong> (prevenzione ricadute), <strong>5. follow-up</strong>."},{cat:"clinica",catLabel:"CLINICA",question:"Perché il trattamento dei DP è più lento rispetto ai disturbi Asse I?",hint:"Pensa alla natura degli schemi",answer:"Il trattamento è più lento perché: gli <strong>schemi sono più profondi e radicati</strong>, l'<strong>ego-sintonia riduce la motivazione</strong>, <strong>costruire l'alleanza richiede più tempo</strong>, i pattern si ripercuotono sulla relazione terapeutica."}],
+quiz:[{question:"Nella gerarchia di priorità degli obiettivi terapeutici, cosa viene trattato per primo?",options:["Schemi nucleari","Pensieri automatici superficiali","Sicurezza (ideazione suicidaria/autolesiva)","Disturbi Asse I comorbidi"],correctIndex:2,explanation:"La <strong>sicurezza</strong> (ideazione suicidaria, comportamenti autolesivi) è sempre la priorità assoluta."},{question:"Il diagramma di concettualizzazione cognitiva viene costruito:",options:["Solo dal terapeuta","Collaborativamente con il paziente","Da un team multidisciplinare","Solo nella fase terminale"],correctIndex:1,explanation:"Il diagramma viene costruito <strong>collaborativamente con il paziente</strong>: il terapeuta lo condivide, chiede conferma e invita correzioni."},{question:"Come si intende l'obiettivo terapeutico realistico nei DP?",options:["Eliminazione completa degli schemi disfunzionali","Guarigione totale dal disturbo","Maggiore flessibilità degli schemi e miglioramento della qualità della vita","Scomparsa di tutti i sintomi"],correctIndex:2,explanation:"Gli obiettivi realistici nei DP includono <strong>maggiore flessibilità degli schemi</strong> e <strong>miglioramento della qualità della vita</strong>. La 'guarigione completa' non è un obiettivo realistico."}]},
+
+6:{centerTitle:"Tecniche Cognitive e Comportamentali",centerSub:"Ristrutturazione · Esperimenti · Competenze",nodes:[{icon:"💭",title:"Tecniche Cognitive",color:"gold",items:[{text:"Identificazione dei pensieri automatici"},{text:"Ristrutturazione cognitiva: esame delle prove"},{text:"Tecnica delle colonne (5-colonne di Beck)"},{text:"Freccia verso il basso: accedere alle credenze nucleari"},{text:"Continuum: sfidare il pensiero dicotomico"}]},{icon:"🔬",title:"Esperimenti Comportamentali",color:"teal",items:[{text:"Test empirico delle credenze come ipotesi"},{text:"Raccolta di prove contro le credenze disfunzionali"},{text:"Esposizione: affrontare situazioni evitate"},{text:"Attivazione comportamentale: aumentare rinforzi positivi"},{text:"Previsione vs risultato reale: disconfirmare le aspettative"}]},{icon:"🎭",title:"Tecniche Esperienziali",color:"rose",items:[{text:"Role-play: simulare situazioni interpersonali"},{text:"Inversione di ruolo: sviluppare empatia"},{text:"Imagery: rielaborare ricordi dolorosi"},{text:"Sedia vuota: dialogare con parti di sé o altri"},{text:"Tecniche di mindfulness: osservazione dei pensieri"}]},{icon:"📝",title:"Diario dei Pensieri (DTP)",color:"sage",items:[{text:"Schema a 5 colonne: situazione, PA, emozione, risposta, esito"},{text:"Registro dell'umore quotidiano"},{text:"Monitoraggio attività e piacere"},{text:"Homework: applicazione tra le sessioni"},{text:"Revisione collaborativa dei diari in sessione"}]},{icon:"🧘",title:"Training delle Competenze",color:"lavender",items:[{text:"Assertività: comunicare bisogni e limiti"},{text:"Problem solving: affrontare situazioni difficili"},{text:"Regolazione emotiva: tollerare e modulare le emozioni"},{text:"Abilità interpersonali: relazioni più soddisfacenti"},{text:"Tecniche di rilassamento e gestione dello stress"}]},{icon:"🔧",title:"Adattamento ai DP",color:"amber",items:[{text:"Tecniche sugli schemi: continuum, lavagna pro/contro"},{text:"Revisione storica: cercare prove contro credenze nucleari"},{text:"Tecnica del punto di vista dell'amico: decentramento"},{text:"Lettera al sé giovane: rielaborare esperienze precoci"},{text:"Modalità di coping alternative: comportamenti nuovi"}]}],
+flashcards:[{cat:"terapia",catLabel:"TERAPIA",question:"Cos'è la tecnica delle '5 colonne' di Beck?",hint:"È lo strumento di base della CT",answer:"Il <strong>Registro dei Pensieri Automatici a 5 colonne</strong> include: <strong>1. Situazione</strong>, <strong>2. Pensiero automatico</strong> (credibilità 0-100%), <strong>3. Emozione</strong> (intensità 0-100%), <strong>4. Risposta razionale/adattiva</strong>, <strong>5. Esito</strong> (credibilità del PA e intensità emozione dopo la risposta)."},{cat:"terapia",catLabel:"TERAPIA",question:"Cos'è un 'esperimento comportamentale' nella CT?",hint:"Pensa al test empirico delle credenze",answer:"Un esperimento comportamentale è un <strong>test empirico progettato per raccogliere prove</strong> su una credenza disfunzionale: 1. identificare la credenza, 2. formulare una previsione, 3. definire l'esperimento, 4. eseguirlo, 5. raccogliere dati, 6. confrontare previsione e risultato."},{cat:"terapia",catLabel:"TERAPIA",question:"Come funziona la 'freccia verso il basso'?",hint:"È una tecnica di esplorazione verticale",answer:"La freccia verso il basso parte da un <strong>pensiero automatico</strong> e chiede ripetutamente: '<strong>E se fosse vero, cosa significherebbe per te?</strong>' fino a raggiungere la credenza nucleare sottostante. Ogni risposta diventa il punto di partenza della domanda successiva."},{cat:"terapia",catLabel:"TERAPIA",question:"Cos'è la tecnica della 'lettera al sé giovane'?",hint:"È una tecnica esperienziale avanzata",answer:"Il <strong>paziente adulto scrive una lettera al sé bambino</strong> in un momento difficile dell'infanzia, offrendo comprensione e le informazioni che il bambino non aveva. Aiuta a <strong>rielaborare esperienze precoci dolorose</strong> che hanno contribuito alla formazione degli schemi nucleari."}],
+quiz:[{question:"Il Registro dei Pensieri Automatici a 5 colonne include:",options:["Situazione, emozione, comportamento, farmaci, diagnosi","Situazione, PA, emozione, risposta adattiva, esito","Data, ora, luogo, pensiero, azione","Solo PA e emozione corrispondente"],correctIndex:1,explanation:"Il <strong>DTP a 5 colonne</strong> include: <strong>Situazione, Pensiero automatico, Emozione, Risposta adattiva, Esito</strong>. È lo strumento core della CT."},{question:"La tecnica della 'freccia verso il basso' serve principalmente a:",options:["Identificare comportamenti disadattativi","Accedere alle credenze nucleari partendo dai pensieri automatici","Misurare l'intensità delle emozioni","Costruire il diagramma di concettualizzazione"],correctIndex:1,explanation:"La <strong>freccia verso il basso</strong> chiede ripetutamente 'E se fosse vero, cosa significherebbe per te?' per scendere progressivamente fino alle <strong>credenze nucleari</strong>."},{question:"La tecnica del continuum aiuta principalmente a sfidare:",options:["Le credenze di inadeguatezza","Il pensiero dicotomico tutto-o-nulla","Le emozioni intense","I comportamenti impulsivi"],correctIndex:1,explanation:"La tecnica del <strong>continuum</strong> trasforma valutazioni polarizzate in <strong>graduazioni su una scala da 0 a 100</strong>, mostrando che la realtà è sfumata."}]},
+
+7:{centerTitle:"Disturbo Paranoide di Personalità",centerSub:"DSM-5 · Cluster A · Sospettosità",nodes:[{icon:"👁️",title:"Criteri DSM-5",color:"gold",items:[{text:"Sfiducia e sospettosità pervasiva verso gli altri"},{text:"Sospetti infondati di sfruttamento o danno"},{text:"Dubbi ingiustificati su lealtà e affidabilità"},{text:"Riluttanza a confidarsi per paura di essere usato"},{text:"Interpretazione di osservazioni benevole come minacciose"},{text:"Rancori persistenti e ipersensibilità alle umiliazioni"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Gli altri vogliono danneggiarmi/sfruttarmi'"},{text:"'Devo stare in guardia costantemente'"},{text:"'Se mi fido, sarò tradito'"},{text:"'Ho ragione di essere sospettoso'"},{text:"'Il mondo è un posto pericoloso'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Ipervigilanza: scannerizzare l'ambiente per minacce"},{text:"Raccolta di 'prove': ricerca conferme alla sospettosità"},{text:"Distanza interpersonale: evitare la vulnerabilità"},{text:"Controllo: tenere gli altri a distanza"},{text:"Rancori persistenti: 'giusto' non perdonare"}]},{icon:"🔍",title:"Distorsioni Cognitive",color:"sage",items:[{text:"Personalizzazione: tutto riferito a sé come attacco"},{text:"Lettura del pensiero: 'So cosa pensa davvero'"},{text:"Inferenza arbitraria: conclusioni senza prove"},{text:"Magnificazione del pericolo"},{text:"Minimizzazione delle intenzioni benevole"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Il paziente sospetta anche del terapeuta"},{text:"Bassa motivazione al cambiamento (ego-sintonico)"},{text:"Difficoltà a costruire l'alleanza"},{text:"Rischio di interpretare gli interventi come attacchi"},{text:"Rifiuto dei feedback negativi"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Approccio non confrontativo, trasparente"},{text:"Spiegare esplicitamente ogni intervento"},{text:"Non difendersi dalle accuse del paziente"},{text:"Testare le credenze di sospettosità come ipotesi"},{text:"Costruire molto lentamente la fiducia"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la credenza nucleare centrale nel Disturbo Paranoide?",hint:"Pensa alla minaccia degli altri",answer:"La credenza nucleare centrale è <strong>'Gli altri vogliono danneggiarmi, sfruttarmi o umiliarmi'</strong>. Questa è accompagnata da credenze di vulnerabilità ('Se mi fido, sarò tradito') e di ipervigilanza ('Devo stare sempre in guardia')."},{cat:"terapia",catLabel:"TERAPIA",question:"Come si costruisce l'alleanza terapeutica con un paziente paranoide?",hint:"Pensa a trasparenza e lentezza",answer:"L'alleanza si costruisce con: <strong>estrema trasparenza</strong> (spiegare ogni intervento), <strong>lentezza</strong> (non forzare la fiducia), <strong>senza difendersi</strong> quando il paziente accusa il terapeuta, <strong>rispettando il bisogno di distanza</strong>, <strong>mantenendo coerenza e prevedibilità</strong>."},{cat:"clinica",catLabel:"CLINICA",question:"Come si distingue il DP Paranoide dalla schizofrenia paranoide?",hint:"Pensa al contatto con la realtà",answer:"Nel DP Paranoide le sospettosità sono <strong>credenze fisse ma non deliranti</strong> (possono essere messe in discussione), il funzionamento è preservato, non ci sono allucinazioni. Nella schizofrenia paranoide ci sono <strong>deliri veri</strong> (fissi, non contestabili), allucinazioni, e deterioramento cognitivo."}],
+quiz:[{question:"La credenza nucleare centrale nel DP Paranoide è:",options:["'Sono inadeguato e inferiore'","'Gli altri vogliono danneggiarmi o sfruttarmi'","'Devo controllare tutto per stare bene'","'Sono speciale e gli altri non capiscono'"],correctIndex:1,explanation:"La credenza nucleare del <strong>DP Paranoide</strong> è '<strong>Gli altri vogliono danneggiarmi, sfruttarmi o umiliarmi</strong>'. Questo porta all'ipervigilanza e alla distanza interpersonale."},{question:"Quando il paziente paranoide sospetta del terapeuta, la risposta più appropriata è:",options:["Difendersi energicamente dalle accuse","Ignorare il sospetto e continuare","Esplorare il sospetto con curiosità senza difendersi","Terminare la sessione per sicurezza"],correctIndex:2,explanation:"La risposta appropriata è <strong>esplorare con curiosità senza difendersi</strong>. La difesa peggiora la sospettosità."},{question:"Come si distingue il DP Paranoide dalla schizofrenia paranoide?",options:["Sono identici","Il DP Paranoide ha deliri fissi, la schizofrenia no","Il DP Paranoide ha credenze fisse ma non deliranti, senza allucinazioni","La schizofrenia ha più sintomi ansiosi"],correctIndex:2,explanation:"Il <strong>DP Paranoide</strong> ha credenze sospettose fisse ma non deliranti, con funzionamento preservato. La <strong>schizofrenia paranoide</strong> ha deliri fissi, allucinazioni e deterioramento cognitivo."}]},
+
+8:{centerTitle:"Disturbo Schizoide di Personalità",centerSub:"DSM-5 · Cluster A · Distacco",nodes:[{icon:"🧊",title:"Criteri DSM-5",color:"gold",items:[{text:"Distacco pervasivo dalle relazioni sociali"},{text:"Ristretto range di espressione emotiva"},{text:"Né desidera né apprezza le relazioni intime"},{text:"Sceglie quasi sempre attività solitarie"},{text:"Scarso interesse per esperienze sessuali"},{text:"Indifferente a lodi e critiche"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Le relazioni sono fonte di complicazioni e dolore'"},{text:"'Sono autosufficiente e non ho bisogno degli altri'"},{text:"'Le emozioni sono fonte di debolezza'"},{text:"'Il mondo interno è più ricco di quello esterno'"},{text:"'Le relazioni richiedono uno sforzo non compensato'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Isolamento sociale: preferisce la solitudine"},{text:"Intellettualizzazione: focus su idee, non emozioni"},{text:"Attività solitarie: lavoro, hobby autonomi"},{text:"Distanza emotiva: non si lascia coinvolgere"},{text:"Lavori che richiedono poca interazione sociale"}]},{icon:"🔍",title:"Differenza con Schizotipico e AVPD",color:"sage",items:[{text:"Schizoide: NON vuole relazioni (non prova dolore)"},{text:"AVPD: VUOLE relazioni ma le teme (prova dolore)"},{text:"Schizotipico: vuole relazioni ma ha pensiero bizzarro"},{text:"Schizoide: emozioni piatte, non distress"},{text:"AVPD: alta sensibilità al rifiuto e ansia"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Bassa motivazione: non soffre dell'isolamento"},{text:"Difficile accesso alle emozioni"},{text:"Sessioni piatte, poca energia emotiva"},{text:"Rischio di noia del terapeuta (controtransfert)"},{text:"Resistenza a qualsiasi intimità inclusa quella terapeutica"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Obiettivi spesso limitati (non eliminare l'isolamento)"},{text:"Lavorare sul costo del distacco"},{text:"Rispettare il bisogno di spazio"},{text:"Tecniche cognitive più intellettuali"},{text:"Motivazioni esterne al trattamento (lavoro, pressioni)"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la caratteristica principale che distingue il DP Schizoide dall'AVPD?",hint:"Desiderio di relazioni",answer:"La distinzione fondamentale è nel <strong>desiderio di relazioni</strong>: il <strong>Schizoide non vuole relazioni</strong> e non prova dolore per l'isolamento, mentre l'<strong>Evitante vuole relazioni</strong> ma le teme per paura del rifiuto e prova dolore per l'isolamento."},{cat:"terapia",catLabel:"TERAPIA",question:"Perché la motivazione al trattamento è bassa nel DP Schizoide?",hint:"Non soffre dell'isolamento",answer:"La motivazione è bassa perché il paziente Schizoide <strong>genuinamente non soffre dell'isolamento</strong>: il distacco è ego-sintonico. Spesso si presenta in terapia per pressioni esterne (partner, famiglia) o per disturbi Asse I comorbidi, non per cambiare il proprio stile di vita."}],
+quiz:[{question:"La caratteristica principale che distingue il DP Schizoide dall'Evitante è:",options:["Il Schizoide ha più sintomi ansiosi","Il Schizoide non desidera relazioni e non prova dolore per l'isolamento","L'Evitante non ha bisogno di relazioni","Il Schizoide è più frequente nelle donne"],correctIndex:1,explanation:"Il <strong>Schizoide</strong> genuinamente <strong>non desidera relazioni</strong> e non prova dolore per l'isolamento. L'<strong>Evitante vuole relazioni</strong> ma le teme per paura del rifiuto."},{question:"La reazione di controtransfert più comune con i pazienti Schizoidi è:",options:["Intenso coinvolgimento emotivo","Noia e senso di inutilità per la mancanza di risposta emotiva","Ansia per i comportamenti imprevedibili","Frustrazione per la dipendenza eccessiva"],correctIndex:1,explanation:"Con i pazienti Schizoidi il controtransfert più comune è <strong>noia e senso di inutilità</strong>: le sessioni sono piatte e il paziente non risponde emotivamente agli interventi."}]},
+
+9:{centerTitle:"Disturbo Schizotipico di Personalità",centerSub:"DSM-5 · Cluster A · Pensiero Bizzarro",nodes:[{icon:"🌀",title:"Criteri DSM-5",color:"gold",items:[{text:"Idee di riferimento (non deliranti)"},{text:"Credenze bizzarre o pensiero magico"},{text:"Percezioni insolite incluse illusioni corporee"},{text:"Pensiero e linguaggio bizzarri"},{text:"Sospettosità e ideazione paranoide"},{text:"Ansia sociale marcata con componente paranoide"}]},{icon:"🧠",title:"Credenze e Pensiero",color:"teal",items:[{text:"Idee di riferimento: eventi casuali riferiti a sé"},{text:"Pensiero magico: credenze superstiziose intense"},{text:"Telepatia, chiaroveggenza come esperienze reali"},{text:"Linguaggio vago, metaforico, circostanziale"},{text:"Difficoltà nel pensiero astratto convenzionale"}]},{icon:"🔍",title:"Differenze con Schizofrenia",color:"rose",items:[{text:"No allucinazioni persistenti"},{text:"No deliri fissi"},{text:"Funzionamento preservato (anche se ridotto)"},{text:"Parente biologico più frequente nella schizofrenia"},{text:"Spettro: rischio aumentato ma non certezza"}]},{icon:"💔",title:"Difficoltà Interpersonali",color:"sage",items:[{text:"Ansia sociale che aumenta con la familiarità"},{text:"Interpretazioni paranoidi delle relazioni"},{text:"Aspetto e comportamento insoliti"},{text:"Difficoltà a leggere segnali sociali"},{text:"Relazioni superficiali o assenti"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Pensiero bizzarro interfere con il lavoro cognitivo"},{text:"Alleanza difficile per la componente paranoide"},{text:"Rischio di aumentare l'ansia con tecniche espositive"},{text:"Difficoltà a distinguere contenuti quasi-psicotici"},{text:"Valutare sempre il rischio psicotico"}]},{icon:"🔧",title:"Approccio Terapeutico",color:"amber",items:[{text:"CT adattata: struttura chiara, istruzioni esplicite"},{text:"Farmacoterapia: spesso necessaria (antipsicotici low dose)"},{text:"Non confrontare direttamente le credenze bizzarre"},{text:"Sviluppare abilità sociali in modo graduale"},{text:"Obiettivi modesti: ridurre distress, migliorare funzionamento"}]}],
+flashcards:[{cat:"clinica",catLabel:"CLINICA",question:"Cosa sono le 'idee di riferimento' nel DP Schizotipico?",hint:"Sono diverse dai deliri di riferimento",answer:"Le idee di riferimento sono <strong>credenze che eventi casuali abbiano un significato speciale riferito a sé</strong>. A differenza dei deliri di riferimento (fissi e non contestabili), le idee di riferimento del Schizotipico sono un po' più contestabili ma comunque pervasive."},{cat:"terapia",catLabel:"TERAPIA",question:"Perché la farmacoterapia è spesso necessaria nel DP Schizotipico?",hint:"Pensa al substrato biologico",answer:"La farmacoterapia (<strong>antipsicotici a basso dosaggio</strong>) è spesso necessaria perché: il DP Schizotipico è biologicamente correlato allo spettro schizofrenico, il pensiero bizzarro ha un substrato neurobiologico, e <strong>riduce l'intensità del pensiero quasi-psicotico</strong> rendendo il lavoro cognitivo più accessibile."}],
+quiz:[{question:"L'ansia sociale del DP Schizotipico differisce da quella dell'Evitante perché:",options:["È meno intensa","Ha una componente paranoide e non si riduce con la familiarità","È solo ansia da prestazione","L'Evitante non ha ansia sociale"],correctIndex:1,explanation:"L'ansia del Schizotipico ha una <strong>componente paranoide</strong> (teme potenziali pericoli dagli altri) e <strong>non si riduce con la familiarità</strong>. L'Evitante teme il rifiuto e il giudizio."},{question:"Come si differenzia il DP Schizotipico dalla schizofrenia?",options:["Non c'è differenza diagnostica","Lo Schizotipico ha deliri fissi, la schizofrenia no","Lo Schizotipico non ha deliri fissi né allucinazioni persistenti, mantiene un funzionamento residuo","Lo Schizotipico ha più allucinazioni"],correctIndex:2,explanation:"Il <strong>DP Schizotipico</strong> non ha deliri fissi né allucinazioni persistenti e mantiene un funzionamento residuo. La <strong>schizofrenia</strong> ha deliri fissi, allucinazioni e deterioramento cognitivo."}]},
+
+10:{centerTitle:"Disturbo Antisociale di Personalità",centerSub:"DSM-5 · Cluster B · Manipolazione",nodes:[{icon:"⚔️",title:"Criteri DSM-5",color:"gold",items:[{text:"Inosservanza dei diritti altrui (dal 15° anno)"},{text:"Menzogna ripetuta e manipolazione"},{text:"Impulsività e incapacità di pianificare"},{text:"Irritabilità e aggressività"},{text:"Noncuranza della sicurezza propria e altrui"},{text:"Irresponsabilità lavorativa e finanziaria"},{text:"Assenza di rimorso"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Ho diritto di ottenere ciò che voglio'"},{text:"'Gli altri sono deboli e meritano di essere usati'"},{text:"'Le regole sono per i perdenti'"},{text:"'Se non sfrutto io, qualcun altro lo farà'"},{text:"'Mostrare vulnerabilità è pericoloso'"}]},{icon:"🎭",title:"Strategie Antisociali",color:"rose",items:[{text:"Manipolazione: ingannare per ottenere ciò che si vuole"},{text:"Sfruttamento: usare gli altri come strumenti"},{text:"Charm superficiale: affascinare per manipolare"},{text:"Minaccia e intimidazione"},{text:"Minimizzazione: ridimensionare le conseguenze"}]},{icon:"🔍",title:"Differenza con Psicopatia",color:"sage",items:[{text:"ASPD: diagnosi DSM basata su comportamenti"},{text:"Psicopatia (Hare): mancanza empatia strutturale, charm, PCL-R"},{text:"Sovrapposizione: non tutti ASPD sono psicopatici"},{text:"Psicopatia: subset più grave dell'ASPD"},{text:"Implicazioni per prognosi e trattamento diverse"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Massima difficoltà: motivazione solo strumentale"},{text:"Rischio di manipolare il terapeuta"},{text:"Uso della terapia per vantaggi secondari"},{text:"Mancanza di rimorso autentico"},{text:"Prognosi peggiore tra tutti i DP"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Obiettivi pragmatici: vantaggi del comportamento pro-sociale"},{text:"Non credere alle promesse di cambiamento"},{text:"Limiti terapeutici chiari e non negoziabili"},{text:"Lavorare sui costi del comportamento antisociale"},{text:"Contesto forense: spesso obbligatorio, non volontario"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la credenza nucleare fondamentale nel ASPD?",hint:"Pensa ai diritti e agli altri come strumenti",answer:"Le credenze nucleari fondamentali includono: <strong>'Ho il diritto di ottenere ciò che voglio'</strong> (entitlement predatorio), <strong>'Gli altri sono deboli e meritano di essere usati'</strong>, <strong>'Le regole sono per i perdenti'</strong>."},{cat:"clinica",catLabel:"CLINICA",question:"Come si distingue l'ASPD dalla psicopatia?",hint:"Pensa alla PCL-R di Hare",answer:"L'<strong>ASPD</strong> è una diagnosi DSM basata principalmente su <strong>comportamenti antisociali</strong>. La <strong>psicopatia</strong> (PCL-R di Hare) include: mancanza strutturale di empatia, charm superficiale, grandiosità, manipolazione fredda. Non tutti gli ASPD sono psicopatici: la psicopatia è un subset più grave."}],
+quiz:[{question:"Per diagnosticare l'ASPD è prerequisito:",options:["Solo il comportamento adulto antisociale","Evidenza di Disturbo della Condotta prima dei 15 anni","Essere stati in carcere","Avere genitori con ASPD"],correctIndex:1,explanation:"L'<strong>ASPD</strong> richiede come prerequisito evidenza di <strong>Disturbo della Condotta prima dei 15 anni</strong>. La diagnosi si fa solo dai 18 anni."},{question:"La credenza nucleare più caratteristica dell'ASPD è:",options:["'Sono inadeguato e ho bisogno di approvazione'","'Ho il diritto di ottenere ciò che voglio, gli altri sono strumenti'","'Gli altri mi abbandoneranno'","'Devo controllare tutto per stare bene'"],correctIndex:1,explanation:"La credenza nucleare dell'<strong>ASPD</strong> è l'entitlement predatorio: '<strong>Ho il diritto di ottenere ciò che voglio, gli altri sono deboli e meritano di essere usati</strong>'."},{question:"La prognosi del trattamento nell'ASPD è:",options:["La migliore tra tutti i DP","Mediocre ma simile agli altri DP","La peggiore tra tutti i DP","Buona se la terapia è abbastanza lunga"],correctIndex:2,explanation:"L'ASPD ha la <strong>prognosi peggiore</strong> tra tutti i disturbi di personalità: bassa motivazione genuina, alta resistenza, alta probabilità di drop-out."}]},
+
+11:{centerTitle:"Disturbo Borderline di Personalità",centerSub:"DSM-5 · Cluster B · Instabilità",nodes:[{icon:"🌊",title:"Criteri DSM-5",color:"gold",items:[{text:"Sforzi disperati per evitare abbandono reale o immaginato"},{text:"Relazioni instabili: idealizzazione e svalutazione"},{text:"Disturbo dell'identità: senso di sé instabile"},{text:"Impulsività dannosa (spesa, sesso, sostanze, guida)"},{text:"Comportamenti suicidari o autolesivi ricorrenti"},{text:"Instabilità affettiva: disforia episodica intensa"},{text:"Senso cronico di vuoto, rabbia intensa inappropriata"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Sono fondamentalmente difettoso/non amabile'"},{text:"'Sarò abbandonato' (Schema di abbandono)"},{text:"'Il mondo è pericoloso e imprevedibile'"},{text:"'Non riesco a tollerare di stare da solo'"},{text:"'Merito di soffrire' (senso di colpa profondo)"}]},{icon:"💔",title:"Scissione e Identità",color:"rose",items:[{text:"Scissione (splitting): tutto bene o tutto male"},{text:"Idealizzazione → svalutazione: ciclo relazionale"},{text:"Identità diffusa: chi sono? cosa voglio?"},{text:"Esperienze dissociative sotto stress"},{text:"Senso di vuoto cronico e annichilimento"}]},{icon:"⚡",title:"Autolesionismo e Suicidio",color:"sage",items:[{text:"Autolesionismo: funzione di regolazione emotiva"},{text:"Comportamenti suicidari: comunicazione di distress"},{text:"Rischio valutato continuamente in terapia"},{text:"Non confondere gesti suicidari con 'manipolazione'"},{text:"Piani di sicurezza: strumento fondamentale"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Crisi frequenti: gestione dell'urgenza"},{text:"Oscillazioni nell'alleanza: idealizzazione → svalutazione"},{text:"Violazione dei limiti terapeutici"},{text:"Burnout del terapeuta: rischio elevato"},{text:"Controtransfert intenso: paura, rabbia, overinvolvement"}]},{icon:"🔧",title:"Approccio CT/DBT",color:"amber",items:[{text:"Validazione emotiva come base del trattamento"},{text:"DBT: mindfulness, regolazione emotiva, tolleranza distress"},{text:"Piani di sicurezza: prevenire comportamenti autolesivi"},{text:"Lavoro sullo schema di abbandono"},{text:"Costruire identità stabile e tolleranza alla solitudine"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Quali sono le credenze nucleari principali nel Disturbo Borderline?",hint:"Pensa ad abbandono e difettosità",answer:"Le credenze nucleari includono: <strong>'Sono fondamentalmente difettoso/non amabile'</strong>, <strong>'Sarò inevitabilmente abbandonato'</strong>, <strong>'Il mondo è pericoloso e imprevedibile'</strong>, <strong>'Non posso tollerare di stare da solo'</strong>, <strong>'Merito di soffrire'</strong>."},{cat:"clinica",catLabel:"CLINICA",question:"Cosa si intende per 'scissione' (splitting) nel BPD?",hint:"Tutto bene o tutto male",answer:"La scissione è il meccanismo per cui il paziente BPD <strong>valuta le persone in termini assoluti: tutto bene o tutto male</strong>, senza sfumature. La stessa persona può essere idealizzata e poi rapidamente svalutata. Riflette l'incapacità di integrare aspetti positivi e negativi."},{cat:"terapia",catLabel:"TERAPIA",question:"Come funziona la DBT di Linehan nel trattamento del BPD?",hint:"Quattro moduli principali",answer:"La DBT si articola in <strong>quattro moduli</strong>: <strong>1. Mindfulness</strong>, <strong>2. Regolazione emotiva</strong>, <strong>3. Tolleranza al distress</strong>, <strong>4. Efficacia interpersonale</strong>. Integra CT, mindfulness e dialettica accettazione-cambiamento."},{cat:"terapia",catLabel:"TERAPIA",question:"Qual è la funzione psicologica dell'autolesionismo nel BPD?",hint:"Non è solo manipolazione",answer:"L'autolesionismo nel BPD ha principalmente una <strong>funzione di regolazione emotiva</strong>: riduce temporaneamente un'emozione intollerabile (rabbia, vuoto, dissociazione) attraverso il dolore fisico. Non va ridotto a 'manipolazione': è una strategia di coping disfunzionale ma efficace a breve termine."}],
+quiz:[{question:"La scissione (splitting) nel BPD consiste in:",options:["Un meccanismo dissociativo","La tendenza a valutare persone e sé in termini assoluti: tutto bene o tutto male","Un deficit cognitivo permanente","Una strategia consapevole di manipolazione"],correctIndex:1,explanation:"La <strong>scissione</strong> è il meccanismo per cui il paziente BPD valuta le persone in termini assoluti (tutto positivo o tutto negativo) senza sfumature, portando ai cicli di idealizzazione e svalutazione."},{question:"La funzione principale dell'autolesionismo nel BPD è:",options:["Manipolare il terapeuta","Comunicare disagio agli altri","Regolazione emotiva: ridurre un'emozione intollerabile attraverso il dolore fisico","Un comportamento casuale senza funzione"],correctIndex:2,explanation:"L'autolesionismo ha principalmente una <strong>funzione di regolazione emotiva</strong>. Non va ridotto a 'manipolazione'. Il trattamento mira a sostituire questa strategia con alternative più adattive."},{question:"La DBT di Linehan si articola in quanti moduli principali di competenze?",options:["Due","Tre","Quattro","Sei"],correctIndex:2,explanation:"La <strong>DBT</strong> si articola in <strong>quattro moduli</strong>: Mindfulness, Regolazione emotiva, Tolleranza al distress, Efficacia interpersonale."},{question:"Come si gestiscono le oscillazioni dell'alleanza (idealizzazione→svalutazione) nel BPD?",options:["Ignorando la svalutazione","Reagendo emotivamente alla svalutazione","Nominando il pattern e mantenendo la propria stabilità","Terminando la terapia quando il paziente svaluta"],correctIndex:2,explanation:"Si gestiscono <strong>nominando il pattern</strong> e <strong>mantenendo la propria stabilità</strong> come base sicura. Non si ignorano né si reagisce emotivamente."}]},
+
+12:{centerTitle:"Disturbo Istrionico di Personalità",centerSub:"DSM-5 · Cluster B · Drammatismo",nodes:[{icon:"🎭",title:"Criteri DSM-5",color:"gold",items:[{text:"Disagio quando non è al centro dell'attenzione"},{text:"Comportamento sessualmente seduttivo inappropriato"},{text:"Emozioni superficiali e rapidamente mutevoli"},{text:"Aspetto fisico per attirare attenzione"},{text:"Stile di discorso impressionistico privo di dettagli"},{text:"Suggestionabilità: influenzato da altri e tendenze"},{text:"Considera le relazioni più intime di quanto siano"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Devo essere al centro dell'attenzione per stare bene'"},{text:"'Valgo solo se sono affascinante e apprezzato'"},{text:"'Le emozioni sono strumenti per ottenere attenzione'"},{text:"'Sono inadeguato/inattrattivo senza approvazione'"},{text:"'I dettagli e la logica sono noiosi'"}]},{icon:"🎨",title:"Strategie Compensatorie",color:"rose",items:[{text:"Drammatizzazione emotiva"},{text:"Seduzione e flirt"},{text:"Aspetto estetico curatissimo"},{text:"Stile narrativo colorito e vago"},{text:"Ricerca costante di nuove fonti di attenzione"}]},{icon:"🔍",title:"Differenza con BPD",color:"sage",items:[{text:"Istrionico: stabile ma centrata sull'attenzione"},{text:"BPD: identità instabile, autolesionismo, abbandono"},{text:"Istrionico: relazioni superficiali ma stabili"},{text:"BPD: relazioni intense, caotiche e instabili"},{text:"Istrionico: meno impulsività autodistruttiva"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Seduzione del terapeuta: gestire il flirt"},{text:"Stile vago: difficile raccogliere info specifiche"},{text:"Emozioni superficiali: difficile il lavoro in profondità"},{text:"Cambiamenti frequenti di obiettivo"},{text:"Dipendenza dall'approvazione del terapeuta"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Struttura: dare concretezza alle sessioni"},{text:"Richiedere dettagli specifici: contrastare la vaghezza"},{text:"Lavorare sulla vulnerabilità sottostante"},{text:"Limiti chiari alla seduzione"},{text:"Sviluppare identità basata su competenze, non sull'aspetto"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la credenza nucleare centrale nell'Istrionico?",hint:"Pensa all'attenzione come necessità",answer:"La credenza nucleare centrale è <strong>'Devo essere al centro dell'attenzione per stare bene'</strong>, accompagnata da <strong>'Valgo solo se sono affascinante e amato'</strong>. Sotto queste credenze c'è spesso una credenza di inadeguatezza."},{cat:"clinica",catLabel:"CLINICA",question:"Come si distingue l'Istrionico dal BPD?",hint:"Stabilità vs instabilità",answer:"L'<strong>Istrionico</strong> ha identità stabile (centrata sull'essere affascinante), relazioni superficiali ma stabili, meno impulsività autodistruttiva. Il <strong>BPD</strong> ha identità instabile, relazioni intense e caotiche, autolesionismo, schema di abbandono intenso."}],
+quiz:[{question:"La credenza nucleare centrale nell'Istrionico è:",options:["'Sono difettoso e non amabile'","'Devo essere al centro dell'attenzione per stare bene, valgo solo se sono affascinante'","'Gli altri vogliono danneggiarmi'","'Devo controllare tutto per stare al sicuro'"],correctIndex:1,explanation:"La credenza nucleare è '<strong>Devo essere al centro dell'attenzione per stare bene</strong>' accompagnata da '<strong>Valgo solo se sono affascinante e approvato</strong>'."},{question:"La seduzione del terapeuta nell'Istrionico si gestisce:",options:["Ignorandola","Con limiti chiari non giudicanti e usandola come materiale terapeutico","Terminando immediatamente la terapia","Confrontando il paziente con rabbia"],correctIndex:1,explanation:"La seduzione si gestisce con <strong>limiti chiari non giudicanti</strong> e <strong>usandola come materiale terapeutico</strong>: esplorare il bisogno sottostante di attenzione."}]},
+
+13:{centerTitle:"Disturbo Dipendente di Personalità",centerSub:"DSM-5 · Cluster C · Subordinazione",nodes:[{icon:"🔗",title:"Criteri DSM-5",color:"gold",items:[{text:"Difficoltà a prendere decisioni senza rassicurazioni"},{text:"Bisogno di assumere responsabilità delle aree principali"},{text:"Difficoltà a esprimere disaccordo"},{text:"Mancanza di iniziativa (manca fiducia)"},{text:"Va a qualunque lunghezza per ottenere supporto"},{text:"Disagio e senso di impotenza se solo"},{text:"Urgente ricerca di nuova relazione dopo fine di una"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Sono incapace, incompetente, debole'"},{text:"'Ho bisogno di qualcuno più forte che si prenda cura di me'"},{text:"'Se non piaccio agli altri, non sopravvivo'"},{text:"'Dissentire porta all'abbandono'"},{text:"'Da solo non riesco a fare nulla di buono'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Subordinazione: fare la volontà degli altri"},{text:"Approvazione: ricercare approvazione costante"},{text:"Evitare l'autonomia: non prendere decisioni"},{text:"Attaccamento a figure dominanti"},{text:"Tollerare relazioni negative per non restare soli"}]},{icon:"🔍",title:"Differenza con Evitante",color:"sage",items:[{text:"Dipendente: si attacca a relazioni, cerca supporto"},{text:"Evitante: evita le relazioni per paura del rifiuto"},{text:"Dipendente: paura dell'abbandono e dell'autonomia"},{text:"Evitante: paura del rifiuto e del giudizio"},{text:"Entrambi: bassa autostima, ma diversa strategia"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Dipendenza dal terapeuta: rischio di reenactment"},{text:"Richieste di rassicurazione eccessive"},{text:"Difficoltà a mantenere i cambiamenti fuori dalla sessione"},{text:"Relazioni abusive: difficile uscirne"},{text:"Terminazione: può attivare crisi di abbandono"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Sviluppare gradualmente l'autonomia"},{text:"Ridurre le rassicurazioni del terapeuta"},{text:"Training assertivo"},{text:"Esperimenti di autonomia"},{text:"Gestire la terminazione con gradualità"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la credenza nucleare centrale nel Disturbo Dipendente?",hint:"Pensa all'incompetenza",answer:"La credenza nucleare centrale è <strong>'Sono incapace, incompetente e debole'</strong>, accompagnata da <strong>'Ho bisogno di qualcuno più forte che si prenda cura di me'</strong> e <strong>'Da solo non riesco a fare nulla di buono'</strong>."},{cat:"terapia",catLabel:"TERAPIA",question:"Come si sviluppa l'autonomia nel trattamento del Dipendente?",hint:"Gradualmente, con esperimenti",answer:"L'autonomia si sviluppa gradualmente: <strong>esperimenti comportamentali progressivi</strong> (prendere piccole decisioni autonome), <strong>riducendo gradualmente le rassicurazioni del terapeuta</strong>, <strong>training assertivo</strong>, <strong>identificare competenze esistenti</strong> per disconfermare la credenza di incompetenza."}],
+quiz:[{question:"La credenza nucleare centrale nel Disturbo Dipendente è:",options:["'Gli altri vogliono danneggiarmi'","'Sono speciale e merito un trattamento di favore'","'Sono incapace, incompetente e ho bisogno di una figura forte'","'Le relazioni sono fonte di dolore, meglio stare soli'"],correctIndex:2,explanation:"La credenza nucleare del <strong>DP Dipendente</strong> è l'<strong>incompetenza</strong> ('Sono incapace e debole') combinata col bisogno degli altri."},{question:"Come si distingue il Disturbo Dipendente dall'Evitante?",options:["Non ci sono differenze reali","Il Dipendente cerca attivamente relazioni e vi si aggrappa, l'Evitante le evita per paura del rifiuto","L'Evitante ha più bisogno di supporto pratico","Il Dipendente ha autostima alta, l'Evitante bassa"],correctIndex:1,explanation:"Entrambi hanno bassa autostima, ma strategie opposte: il <strong>Dipendente si subordina e si aggrappa</strong> alle relazioni, mentre l'<strong>Evitante si ritira</strong> per paura del rifiuto."}]},
+
+14:{centerTitle:"Disturbo Narcisistico di Personalità",centerSub:"DSM-5 · Cluster B · Grandiosità",nodes:[{icon:"👑",title:"Criteri DSM-5",color:"gold",items:[{text:"Senso grandioso di importanza"},{text:"Fantasie di successo, potere, fascino o amore ideale"},{text:"Crede di essere 'speciale' e unico"},{text:"Richiede eccessiva ammirazione"},{text:"Senso di diritto (entitlement)"},{text:"Sfruttamento interpersonale"},{text:"Mancanza di empatia"},{text:"Invidia gli altri o crede di essere invidiato"},{text:"Atteggiamenti arroganti e presuntuosi"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Sono speciale, superiore e merito un trattamento speciale'"},{text:"'Le regole normali non si applicano a me'"},{text:"'Se non ricevo trattamento speciale, non valgo nulla'"},{text:"'Sono fondamentalmente difettoso/inferiore' (nascosta)"},{text:"'Devo proteggere la mia immagine a ogni costo'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Auto-esaltazione e ricerca di status"},{text:"Svalutazione degli altri (per elevarsi)"},{text:"Richiesta costante di ammirazione"},{text:"Rabbia narcisistica alle critiche"},{text:"Fuga nella fantasia grandiosa se fallisce nella realtà"}]},{icon:"🔍",title:"Vulnerabilità e Tipi",color:"sage",items:[{text:"Narcisismo Grandioso (Overt): arrogante, esibizionista"},{text:"Narcisismo Vulnerabile (Covert): sensibile, ritirato"},{text:"Modello di Beck: grandiosità compensa inferiorità profonda"},{text:"Fluttuazioni: grandiosità → depressione (ferita narcisistica)"},{text:"Mancanza di empatia: disinteresse, non incapacità"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Il paziente svaluta il terapeuta per mantenere superiorità"},{text:"Difficoltà a tollerare qualsiasi feedback o limite"},{text:"Drop-out quando la grandiosità viene messa in discussione"},{text:"Uso della terapia per lamentarsi degli altri"},{text:"Controtransfert: irritazione, senso di inutilità, competizione"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Non attaccare frontalmente la grandiosità (causa drop-out)"},{text:"Empatizzare con la frustrazione del paziente"},{text:"Lavorare sui costi interpersonali del narcisismo"},{text:"Collegare rabbia/svalutazione alla vulnerabilità sottostante"},{text:"Sviluppare l'empatia attraverso l'inversione di ruolo"}]}],
+flashcards:[{cat:"teoria",catLabel:"TEORIA",question:"Qual è il modello cognitivo del Disturbo Narcisistico secondo Beck?",hint:"Pensa al rapporto tra grandiosità e inferiorità",answer:"Secondo Beck, la <strong>grandiosità narcisistica è una strategia compensatoria</strong> che nasconde una credenza nucleare profonda di inferiorità. Il paziente sviluppa la credenza 'Sono speciale' per evitare il dolore della vulnerabilità sottostante. Quando la grandiosità viene minacciata, emerge la depressione o la rabbia."},{cat:"clinica",catLabel:"CLINICA",question:"Cosa differenzia il Narcisismo 'Overt' (grandioso) da quello 'Covert' (vulnerabile)?",hint:"Come viene espressa la grandiosità",answer:"Il <strong>Narcisista Overt</strong> è esibizionista, arrogante e manifestamente grandioso. Il <strong>Narcisista Covert</strong> è esteriormente inibito, ipersensibile alle critiche, apparentemente modesto, ma nutre fantasie grandiose segrete e un forte risentimento. Condividono lo stesso nucleo ma usano strategie diverse."},{cat:"terapia",catLabel:"TERAPIA",question:"Quale approccio iniziale riduce il drop-out nel trattamento del DP Narcisistico?",hint:"Non attaccare le difese",answer:"Per ridurre il drop-out: <strong>non attaccare direttamente le credenze grandiose</strong> nelle fasi iniziali. Il terapeuta deve invece <strong>empatizzare con la frustrazione</strong> del paziente e focalizzarsi sui sintomi ego-distonici (es. ansia, depressione), costruendo l'alleanza prima di sfidare le difese."}],
+quiz:[{question:"Secondo il modello cognitivo di Beck, la grandiosità nel DP Narcisistico è:",options:["Un dato di fatto realistico","Una strategia compensatoria per coprire una credenza nucleare profonda di inferiorità","Una forma lieve di delirio psicotico","Totalmente scollegata dall'autostima"],correctIndex:1,explanation:"Beck concettualizza la grandiosità come una <strong>strategia compensatoria</strong> che protegge il paziente dall'attivazione di dolorose credenze nucleari di inferiorità."},{question:"La differenza tra Narcisismo 'Overt' e 'Covert' risiede principalmente in:",options:["L'Overt è esibizionista e dominante, il Covert è inibito con fantasie segrete di grandezza","L'Overt ha bassa autostima, il Covert ha alta autostima","Non c'è differenza, sono termini obsoleti","L'Overt è diagnosticato solo negli uomini"],correctIndex:0,explanation:"Il <strong>Narcisista Overt</strong> mostra grandiosità manifesta. Il <strong>Covert</strong> è esteriormente inibito e vulnerabile, ma coltiva fantasie grandiose segrete e risentimento."},{question:"La 'ferita narcisistica' è:",options:["Un danno fisico al cervello","Il crollo psicologico (vergogna/depressione/rabbia) quando la realtà disconferma le aspettative grandiose","Un termine per i danni che il paziente fa agli altri","L'esito di un intervento chirurgico estetico"],correctIndex:1,explanation:"La ferita narcisistica è la <strong>reazione intensa</strong> quando la corazza grandiosa fallisce (es. fallimento pubblico, rifiuto, critica), attivando la credenza nucleare di inferiorità."}]},
+
+15:{centerTitle:"Disturbo Evitante di Personalità",centerSub:"DSM-5 · Cluster C · Inibizione",nodes:[{icon:"🚪",title:"Criteri DSM-5",color:"gold",items:[{text:"Evitamento di attività lavorative con contatto sociale"},{text:"Riluttanza a coinvolgersi senza certezza di piacere"},{text:"Limitazioni nelle relazioni intime per paura del ridicolo"},{text:"Preoccupazione eccessiva di essere criticato"},{text:"Inibizione in situazioni interpersonali nuove"},{text:"Si vede come socialmente inetto, poco attraente"},{text:"Riluttanza ad assumere rischi personali"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Sono inadeguato, difettoso e inferiore agli altri'"},{text:"'Se gli altri mi conoscono veramente, mi rifiuteranno'"},{text:"'Gli altri sono critici, giudicanti e superiori'"},{text:"'Il rifiuto è intollerabile e catastrofico'"},{text:"'Devo evitare situazioni in cui posso essere valutato'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Evitamento comportamentale: evitare situazioni e relazioni"},{text:"Evitamento cognitivo ed emotivo"},{text:"Basso profilo: non attirare l'attenzione"},{text:"Monitoraggio eccessivo del proprio comportamento sociale"},{text:"Creazione di pochissime relazioni 'sicure' ma intense"}]},{icon:"🔍",title:"Differenza con Fobia Sociale e Schizoide",color:"sage",items:[{text:"Evitante vs Schizoide: l'Evitante VUOLE le relazioni"},{text:"Evitante vs Fobia Sociale: l'Evitante è pervasivo (identità)"},{text:"Spettro: Evitante è forma grave di Fobia Sociale Generalizzata"},{text:"Fobia Sociale: ansia da performance specifica"},{text:"Evitante: senso di inadeguatezza come nucleo dell'identità"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Evitamento della terapia: ritardi, disdette, drop-out"},{text:"Mancata esecuzione degli homework"},{text:"Riluttanza a condividere pensieri col terapeuta"},{text:"Compiacenza esteriore ma ritiro interno"},{text:"Difficoltà a fare esperimenti comportamentali"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Costruire l'alleanza con massima rassicurazione e validazione"},{text:"Esplorare e prevedere l'evitamento in terapia"},{text:"Esposizione graduale (gerarchia di situazioni)"},{text:"Sfidare la previsione di rifiuto vs la reazione reale"},{text:"Lavorare sulla tolleranza delle emozioni negative"}]}],
+flashcards:[{cat:"schema",catLabel:"SCHEMA",question:"Qual è la credenza nucleare centrale nel Disturbo Evitante?",hint:"Pensa a inadeguatezza e rifiuto",answer:"Le credenze nucleari sono <strong>'Sono fondamentalmente inadeguato, inetto e inferiore'</strong> e la conseguente assunzione <strong>'Se gli altri mi conoscono per come sono veramente, mi rifiuteranno'</strong>. Il rifiuto è percepito come la conferma devastante della propria nullità."},{cat:"clinica",catLabel:"CLINICA",question:"Qual è la differenza tra Disturbo Evitante e Fobia Sociale?",hint:"Pervasività e identità",answer:"La <strong>Fobia Sociale</strong> riguarda ansia da prestazione in situazioni specifiche con identità di base solida. Il <strong>Disturbo Evitante</strong> è pervasivo: influenza tutte le relazioni (specie intime), comporta un profondo senso di inadeguatezza come nucleo dell'identità. Molti clinici lo considerano la forma più estrema di Fobia Sociale Generalizzata."}],
+quiz:[{question:"La principale differenza diagnostica tra Disturbo Evitante e Disturbo Schizoide è che:",options:["Il paziente Schizoide prova ansia sociale, l'Evitante no","L'Evitante desidera le relazioni intime ma ne ha terrore, lo Schizoide è genuinamente indifferente alle relazioni","L'Evitante ha deliri bizzarri","L'Evitante non prova mai senso di solitudine"],correctIndex:1,explanation:"L'Evitante soffre per la propria solitudine e vorrebbe intimità ma è paralizzato dalla paura del rifiuto. Lo Schizoide è indifferente alle interazioni umane."},{question:"La credenza nucleare tipica del paziente Evitante è:",options:["'Gli altri hanno bisogno del mio controllo'","'Sono superiore ma nessuno mi capisce'","'Sono fondamentalmente inadeguato e se gli altri mi conosceranno mi rifiuteranno'","'Non ci si può mai fidare di nessuno'"],correctIndex:2,explanation:"Il nucleo dell'Evitante è il profondo senso di <strong>inadeguatezza, difettosità e inettitudine sociale</strong>, combinato con la certezza che, mostrandosi per quello che è, subirà un catastrofico rifiuto."},{question:"Nel trattamento, la mancata esecuzione degli homework da parte dell'Evitante deve essere letta come:",options:["Un affronto personale","Una manipolazione intenzionale","L'attivazione del nucleo patologico (paura del fallimento e del giudizio del terapeuta)","Un segno di scarso livello intellettivo"],correctIndex:2,explanation:"Il terapeuta deve interpretare il non fare i compiti come <strong>evitamento puro</strong>: il paziente teme di fare l'esercizio male e di essere giudicato inadeguato dal terapeuta stesso."}]},
+
+16:{centerTitle:"Disturbo Ossessivo-Compulsivo di Personalità",centerSub:"DSM-5 · Cluster C · Perfezionismo",nodes:[{icon:"⚙️",title:"Criteri DSM-5",color:"gold",items:[{text:"Preoccupazione per dettagli, regole, liste e ordine"},{text:"Perfezionismo che interferisce con il completamento"},{text:"Eccessiva dedizione al lavoro a scapito dello svago"},{text:"Eccessiva coscienziosità, inflessibilità su etica e valori"},{text:"Incapacità di gettare oggetti vecchi anche se inutili"},{text:"Riluttanza a delegare se gli altri non seguono i suoi standard"},{text:"Stile di spesa parsimonioso"},{text:"Rigidità e testardaggine"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Gli errori sono intollerabili e indicano fallimento'"},{text:"'C'è un solo modo giusto di fare le cose'"},{text:"'Le emozioni sono disordinate e devono essere controllate'"},{text:"'Devo essere in controllo per evitare il caos'"},{text:"'Le persone devono essere criticate per migliorare'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Perfezionismo estremo applicato a sé e agli altri"},{text:"Lavoro compulsivo come evitamento delle emozioni"},{text:"Micro-management e incapacità di delegare"},{text:"Intellettualizzazione e repressione emotiva"},{text:"Pianificazione eccessiva ed evitamento del rischio"}]},{icon:"🔍",title:"Differenza con DOC (Asse I)",color:"sage",items:[{text:"DOC (Asse I): Ossessioni/Compulsioni egodistoniche"},{text:"DOCP (Asse II): Tratti di perfezionismo egosintonici"},{text:"DOC: Rituali specifici (es. lavarsi le mani molte volte)"},{text:"DOCP: Tratto pervasivo in tutte le aree"},{text:"Possono coesistere, ma sono patologie distinte"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Rigidità in seduta: vuole la terapia 'perfetta'"},{text:"Approccio intellettuale al cambiamento, senza aggancio emotivo"},{text:"Usa gli homework come compiti in cui eccellere"},{text:"Bassa motivazione (ritiene il carattere una virtù)"},{text:"Si arrabbia con il terapeuta se devia dal protocollo"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Sfidare il perfezionismo con la tecnica del continuum"},{text:"Esperimenti su 'fare errori intenzionali'"},{text:"Pianificare obbligatoriamente il riposo/svago"},{text:"Aiutare il paziente a connettersi con le emozioni sommerse"},{text:"Lavorare sui costi interpersonali del controllo eccessivo"}]}],
+flashcards:[{cat:"clinica",catLabel:"CLINICA",question:"Qual è la differenza fondamentale tra DOC (Asse I) e DOCP (Asse II)?",hint:"Egodistonico vs Egosintonico",answer:"Nel <strong>DOC (Asse I)</strong> i sintomi sono <strong>egodistonici</strong>: il paziente li vive come assurdi e fonte di grave sofferenza intrusiva. Nel <strong>DOCP</strong> i tratti di perfezionismo e rigidità sono <strong>egosintonici</strong>: il paziente crede fermamente che il suo modo di vivere sia l'unico giusto e razionale."},{cat:"terapia",catLabel:"TERAPIA",question:"Come si struttura un esperimento comportamentale tipico per il DOCP?",hint:"Abbassare gli standard intenzionalmente",answer:"Si programmano esperimenti in cui il paziente <strong>commette intenzionalmente errori minori o abbassa gli standard</strong> (es. inviare una mail con un piccolo errore, lasciare la scrivania in disordine). L'obiettivo è far sperimentare che le conseguenze catastrofiche previste in realtà non si verificano."}],
+quiz:[{question:"La differenza principale tra DOC e DOCP è:",options:["Il DOC è più lieve del DOCP","I sintomi del DOC sono egodistonici (non desiderati), i tratti del DOCP sono egosintonici (visti come giusti)","Il DOCP prevede compulsioni di lavaggio","Non c'è differenza, sono sinonimi"],correctIndex:1,explanation:"Il <strong>DOCP è egosintonico</strong>: il paziente ritiene che il proprio perfezionismo sia una virtù. Il <strong>DOC è egodistonico</strong>: il paziente subisce le ossessioni contro la propria volontà."},{question:"La credenza nucleare del paziente con DOCP ruota principalmente attorno a:",options:["La necessità di essere al centro dell'attenzione","La paura dell'abbandono","Il terrore di sbagliare e il bisogno di controllo per evitare il caos","Il sospetto costante degli altri"],correctIndex:2,explanation:"Il nucleo del DOCP è il <strong>controllo contro il caos e l'errore</strong>: la credenza che se si abbassa la guardia o si fa un errore, si verificheranno catastrofi."},{question:"Il pensiero dicotomico ('tutto o nulla') nel DOCP porta a:",options:["Sentirsi sempre perfetti","Un perenne stato di insoddisfazione perché se una cosa non è perfetta al 100% è un totale fallimento","Avere molti partner simultaneamente","Sviluppare deliri paranoidei"],correctIndex:1,explanation:"Il pensiero 'tutto o nulla' non ammette gradi intermedi: il 99% di un lavoro ben fatto equivale per il DOCP a uno <strong>zero assoluto</strong>. Questo causa blocchi decisionali e ansia costante."}]},
+
+17:{centerTitle:"Disturbo Passivo-Aggressivo di Personalità",centerSub:"Appendice DSM · Extra · Ostruzionismo",nodes:[{icon:"😶",title:"Caratteristiche Principali",color:"gold",items:[{text:"Atteggiamento negativistico e resistenza passiva"},{text:"Risente delle autorità o dei doveri imposti"},{text:"Ritardi, dimenticanze intenzionali e inefficienza volontaria"},{text:"Si lamenta di essere incompreso e non apprezzato"},{text:"Alterna sfide ostili a rimorsi contriti"},{text:"Invidia e risentimento verso chi ha più fortuna"}]},{icon:"🧠",title:"Credenze Nucleari",color:"teal",items:[{text:"'Le richieste degli altri sono intrusioni e abusi di controllo'"},{text:"'Confrontarmi direttamente è pericoloso e inutile'"},{text:"'Devo difendere la mia autonomia sabotando, restando coperto'"},{text:"'Sono sempre vittima delle pretese altrui'"}]},{icon:"🛡️",title:"Strategie Compensatorie",color:"rose",items:[{text:"Sabotaggio nascosto: fare le cose male o in ritardo"},{text:"Sarcasmo, lamentele indirette e vittimismo"},{text:"Ostruzionismo: promettere e poi non fare"},{text:"Far infuriare gli altri e poi accusarli di essere irragionevoli"}]},{icon:"⚠️",title:"Sfide Terapeutiche",color:"lavender",items:[{text:"Il paziente porta il sabotaggio dentro la terapia"},{text:"Risponde 'sì' ma non esegue gli homework"},{text:"Frustrazione immensa del terapeuta (controtransfert ostile)"},{text:"Il paziente si posiziona come vittima del terapeuta esigente"}]},{icon:"🔧",title:"Strategie Terapeutiche",color:"amber",items:[{text:"Smascherare la rabbia: nominarla in modo sicuro"},{text:"Training assertivo: insegnare a dire 'no' direttamente"},{text:"Non rimettere in scena il conflitto con l'autorità"},{text:"Usare i ritardi e i silenzi come specchio dei pattern"}]}],
+flashcards:[{cat:"clinica",catLabel:"CLINICA",question:"Cos'è il comportamento passivo-aggressivo?",hint:"Rabbia nascosta",answer:"Il comportamento passivo-aggressivo è l'espressione di <strong>ostilità, rabbia e resistenza all'autorità in modo mascherato e indiretto</strong>. Invece di un rifiuto aperto, il paziente sabota le richieste attraverso inefficienza intenzionale, ritardi costanti, dimenticanze 'sbadate'."},{cat:"schema",catLabel:"SCHEMA",question:"Quale credenza nucleare sta alla base del Disturbo Passivo-Aggressivo?",hint:"L'autorità come abuso",answer:"La credenza è che <strong>le richieste degli altri siano intollerabili restrizioni dell'autonomia</strong>. Contemporaneamente, credono che <strong>l'espressione diretta della rabbia porti al rifiuto</strong>, trovando nel sabotaggio l'unico mezzo 'sicuro' per difendersi e attaccare."},{cat:"terapia",catLabel:"TERAPIA",question:"Qual è l'obiettivo principale del Training Assertivo con il paziente passivo-aggressivo?",hint:"Insegnare il confronto",answer:"L'obiettivo è <strong>insegnare che l'espressione diretta, onesta e civile dei propri bisogni e disaccordi è sicura e preferibile al sabotaggio</strong>. Imparare l'assertività disinnesca il bisogno di accumulare risentimento e agire in modo ostile indiretto."}],
+quiz:[{question:"Il tratto distintivo del comportamento passivo-aggressivo è:",options:["Esplosioni fisiche di rabbia","La resistenza indiretta, mascherata e 'accidentale' alle richieste e all'autorità","Una sottomissione totale alle regole","Ritirarsi in solitudine totale"],correctIndex:1,explanation:"L'ostilità è indiretta. Il paziente <strong>sabota o fallisce nei compiti di proposito ma in modo mascherato</strong> (procrastinando, dimenticandosi) per colpire l'autorità senza poterne essere accusato."},{question:"La credenza del paziente passivo-aggressivo riguardo al conflitto diretto è:",options:["Che sia entusiasmante","Che sia catastrofico o vietato, quindi la rabbia deve uscire attraverso vie traverse","Che sia l'unico modo per costruire relazioni","Che i conflitti non esistano"],correctIndex:1,explanation:"Il paziente crede che <strong>esprimere la rabbia apertamente porti a punizioni o rifiuti</strong>. Accumula risentimento e lo sfoga attraverso l'ostruzionismo passivo."},{question:"Nel trattamento, il 'Training Assertivo' è fondamentale perché:",options:["Insegna ad urlare più forte","Insegna che è lecito comunicare disaccordo apertamente senza dover ricorrere al sabotaggio","Aumenta l'ansia come shock terapeutico","Migliora la memoria"],correctIndex:1,explanation:"L'assertività è l'antidoto all'aggressività passiva. Insegna a <strong>dire 'no' in modo diretto, onesto e responsabile</strong>, estinguendo la necessità di mascherare l'opposizione attraverso l'inefficienza ostile."}]}
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentChapter = 1;
+let currentMode = 'schema';
+let fcIndex = 0;
+let fcFilter = 'all';
+let fcList = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizList = [];
+
+// ─── SIDEBAR BUILD ───────────────────────────────────────────────────────────
+const clusterColors = {A: '#8b82c4', B: '#c46a72', C: '#7da87d'};
+function buildSidebar() {
+  const container = document.getElementById('chapter-list');
+  const groups = {};
+  CHAPTERS.forEach(ch => {
+    if (!groups[ch.group]) groups[ch.group] = [];
+    groups[ch.group].push(ch);
+  });
+  Object.entries(groups).forEach(([group, chs]) => {
+    const lbl = document.createElement('div');
+    lbl.className = 'group-label';
+    lbl.textContent = group;
+    container.appendChild(lbl);
+    chs.forEach(ch => {
+      const item = document.createElement('div');
+      item.className = 'ch-item' + (ch.n === currentChapter ? ' active' : '');
+      item.id = 'ch-item-' + ch.n;
+      let dot = ch.cluster ? `<span class="cluster-dot" style="background:${clusterColors[ch.cluster]}"></span>` : '';
+      item.innerHTML = `<span class="emoji">${ch.emoji}</span><span class="ch-num">${ch.n}</span><span class="ch-title">${ch.short}</span>${dot}`;
+      item.onclick = () => selectChapter(ch.n);
+      container.appendChild(item);
+    });
+  });
+}
+
+// ─── CHAPTER SELECT ──────────────────────────────────────────────────────────
+function selectChapter(n) {
+  document.querySelectorAll('.ch-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('ch-item-' + n);
+  if (el) el.classList.add('active');
+  currentChapter = n;
+  const ch = CHAPTERS.find(c => c.n === n);
+  const d = DATA[n];
+  document.getElementById('topbar-title').textContent = ch.title;
+  document.getElementById('topbar-sub').textContent = d.centerSub;
+  fcIndex = 0; fcFilter = 'all';
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  renderMode();
+  if (window.innerWidth <= 700) document.getElementById('sidebar').classList.remove('open');
+}
+
+// ─── MODE ────────────────────────────────────────────────────────────────────
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.mode-tab').forEach(t => {
+    if (t.textContent.toLowerCase() === mode || t.onclick.toString().includes(mode)) t.classList.add('active');
+  });
+  renderMode();
+}
+
+function renderMode() {
+  ['schema','flashcard','quiz'].forEach(m => {
+    document.getElementById(m + '-view').style.display = m === currentMode ? 'block' : 'none';
+  });
+  if (currentMode === 'schema') renderSchema();
+  else if (currentMode === 'flashcard') renderFlashcard();
+  else if (currentMode === 'quiz') renderQuiz();
+  document.getElementById('content-area').scrollTop = 0;
+}
+
+// ─── SCHEMA ──────────────────────────────────────────────────────────────────
+function renderSchema() {
+  const d = DATA[currentChapter];
+  let html = `<div class="center-card"><h2>${d.centerTitle}</h2><p>${d.centerSub}</p></div><div class="nodes-grid">`;
+  d.nodes.forEach(node => {
+    const nc = NC[node.color] || NC.gold;
+    const items = node.items.map(it => `<li>${it.text}</li>`).join('');
+    html += `<div class="node-card" style="border-color:${nc.d}22;background:linear-gradient(135deg,${nc.h},var(--sur))">
+      <div class="node-card-header">
+        <span class="node-icon">${node.icon}</span>
+        <span class="node-title" style="color:${nc.t}">${node.title}</span>
+      </div>
+      <ul class="node-items">${items}</ul>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('schema-view').innerHTML = html;
+}
+
+// ─── FLASHCARD ───────────────────────────────────────────────────────────────
+const catColors = {teoria:'#8b82c4', clinica:'#c46a72', terapia:'#7da87d', schema:'#c9a84c'};
+function buildFcList() {
+  const all = DATA[currentChapter].flashcards || [];
+  fcList = fcFilter === 'all' ? [...all] : all.filter(f => f.cat === fcFilter);
+  if (fcIndex >= fcList.length) fcIndex = 0;
+}
+
+function renderFlashcard() {
+  buildFcList();
+  const container = document.getElementById('flashcard-view');
+  const all = DATA[currentChapter].flashcards || [];
+  const cats = [...new Set(all.map(f => f.cat))];
+  let filterHtml = `<button class="fc-filter-btn ${fcFilter==='all'?'active':''}" onclick="setFcFilter('all')">Tutte</button>`;
+  cats.forEach(c => {
+    filterHtml += `<button class="fc-filter-btn ${fcFilter===c?'active':''}" onclick="setFcFilter('${c}')" style="border-color:${catColors[c]||'#c9a84c'};${fcFilter===c?'background:'+catColors[c]+'22':''}">${c.toUpperCase()}</button>`;
+  });
+  const fc = fcList[fcIndex];
+  const col = catColors[fc?.cat] || '#c9a84c';
+  container.innerHTML = `
+  <div class="fc-controls">
+    ${filterHtml}
+    <span class="fc-counter">${fcList.length > 0 ? (fcIndex+1)+'/'+fcList.length : '0/0'}</span>
+  </div>
+  <div class="flashcard-wrapper">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <span class="fc-cat-badge" style="background:${col}22;color:${col}">${fc?.catLabel||''}</span>
+          <div class="fc-question">${fc?.question||'Nessuna flashcard per questo filtro.'}</div>
+          <div class="fc-hint">${fc?.hint ? '💡 '+fc.hint : ''}</div>
+          <div class="fc-flip-hint">↕ clicca per vedere la risposta</div>
+        </div>
+        <div class="flashcard-back">
+          <span class="fc-cat-badge" style="background:${col}22;color:${col}">RISPOSTA</span>
+          <div class="fc-answer">${fc?.answer||''}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-progress"><div class="fc-progress-fill" style="width:${fcList.length>0?((fcIndex+1)/fcList.length*100):0}%"></div></div>
+    <div class="fc-nav">
+      <button class="fc-nav-btn" onclick="fcNav(-1)" ${fcIndex===0?'disabled':''}>← Precedente</button>
+      <button class="fc-nav-btn" onclick="fcShuffle()">🔀 Mescola</button>
+      <button class="fc-nav-btn" onclick="fcNav(1)" ${fcIndex>=fcList.length-1?'disabled':''}>Successiva →</button>
+    </div>
+  </div>`;
+}
+
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+function fcNav(dir) {
+  fcIndex = Math.max(0, Math.min(fcList.length-1, fcIndex+dir));
+  const card = document.getElementById('flashcard');
+  if (card) card.classList.remove('flipped');
+  renderFlashcard();
+}
+function setFcFilter(f) { fcFilter = f; fcIndex = 0; renderFlashcard(); }
+function fcShuffle() {
+  buildFcList();
+  for (let i = fcList.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+  }
+  fcIndex = 0;
+  document.getElementById('flashcard').classList.remove('flipped');
+  renderFlashcard();
+}
+
+// ─── QUIZ ────────────────────────────────────────────────────────────────────
+function renderQuiz() {
+  const qs = DATA[currentChapter].quiz || [];
+  quizList = [...qs];
+  const container = document.getElementById('quiz-view');
+  if (!qs.length) { container.innerHTML = '<p style="color:var(--td);padding:20px">Nessun quiz disponibile per questo capitolo.</p>'; return; }
+  if (quizIndex >= quizList.length) {
+    renderQuizResult(container); return;
+  }
+  const q = quizList[quizIndex];
+  const opts = q.options.map((o,i) => `<button class="quiz-option" id="opt-${i}" onclick="answerQuiz(${i})">${o}</button>`).join('');
+  container.innerHTML = `
+  <div class="quiz-card">
+    <div class="quiz-header">
+      <span class="quiz-counter">Domanda ${quizIndex+1} di ${quizList.length}</span>
+      <span class="quiz-score">✓ ${quizScore} corrette</span>
+    </div>
+    <div class="quiz-question-card"><div class="quiz-q-text">${q.question}</div></div>
+    <div class="quiz-options">${opts}</div>
+    <div class="quiz-explanation" id="quiz-explanation">${q.explanation}</div>
+    <button class="quiz-next-btn" id="quiz-next" onclick="nextQuiz()">
+      ${quizIndex < quizList.length-1 ? 'Prossima domanda →' : 'Vedi risultato →'}
+    </button>
+  </div>`;
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizList[quizIndex];
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correctIndex) btn.classList.add('correct');
+    else if (i === chosen) btn.classList.add('wrong');
+  });
+  if (chosen === q.correctIndex) quizScore++;
+  document.getElementById('quiz-explanation').classList.add('show');
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function nextQuiz() {
+  quizAnswered = false;
+  quizIndex++;
+  renderQuiz();
+}
+
+function renderQuizResult(container) {
+  const total = quizList.length;
+  const pct = Math.round(quizScore/total*100);
+  const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '📚';
+  const msg = pct >= 80 ? 'Ottimo risultato!' : pct >= 60 ? 'Buon lavoro, continua così!' : 'Ripassate ancora un po\'!';
+  container.innerHTML = `
+  <div class="quiz-card">
+    <div class="quiz-result show">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${quizScore}/${total}</div>
+      <div class="result-label">${msg} (${pct}%)</div>
+      <button class="result-restart" onclick="restartQuiz()">↺ Ricomincia</button>
+    </div>
+  </div>`;
+}
+
+function restartQuiz() {
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  renderQuiz();
+}
+
+// ─── MOBILE ──────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildSidebar();
+selectChapter(1);
+</script>
+</body>
+</html>
